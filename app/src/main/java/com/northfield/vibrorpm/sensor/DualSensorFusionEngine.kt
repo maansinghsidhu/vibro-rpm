@@ -37,12 +37,10 @@ import kotlin.math.sqrt
 class DualSensorFusionEngine(
     private val context: Context,
 ) {
-    fun hasMicrophonePermission(): Boolean {
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.RECORD_AUDIO,
-        ) == PackageManager.PERMISSION_GRANTED
-    }
+    fun hasMicrophonePermission(): Boolean = ContextCompat.checkSelfPermission(
+        context,
+        Manifest.permission.RECORD_AUDIO,
+    ) == PackageManager.PERMISSION_GRANTED
 
     fun hasAccelerometer(): Boolean {
         val manager = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager

@@ -135,9 +135,8 @@ object ExportFormatter {
         }
     }
 
-    fun encodeBackupBundle(bundle: MachineBackupBundle): String {
-        return jsonCodec.encodeToString(MachineBackupBundle.serializer(), bundle)
-    }
+    fun encodeBackupBundle(bundle: MachineBackupBundle): String =
+        jsonCodec.encodeToString(MachineBackupBundle.serializer(), bundle)
 
     fun decodeBackupBundle(bytes: ByteArray): Result<MachineBackupBundle> {
         if (bytes.size > MAX_IMPORT_BYTES) {

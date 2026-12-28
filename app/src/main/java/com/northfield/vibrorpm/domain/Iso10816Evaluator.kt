@@ -28,13 +28,11 @@ object Iso10816Evaluator {
     fun evaluateZone(
         velocityRmsMmS: Double,
         machineClass: IsoMachineClass,
-    ): IsoSeverityZone {
-        return when {
-            velocityRmsMmS < machineClass.abThresholdMmS -> IsoSeverityZone.ZONE_A_GOOD
-            velocityRmsMmS < machineClass.bcThresholdMmS -> IsoSeverityZone.ZONE_B_SATISFACTORY
-            velocityRmsMmS < machineClass.cdThresholdMmS -> IsoSeverityZone.ZONE_C_UNSATISFACTORY
-            else -> IsoSeverityZone.ZONE_D_UNACCEPTABLE
-        }
+    ): IsoSeverityZone = when {
+        velocityRmsMmS < machineClass.abThresholdMmS -> IsoSeverityZone.ZONE_A_GOOD
+        velocityRmsMmS < machineClass.bcThresholdMmS -> IsoSeverityZone.ZONE_B_SATISFACTORY
+        velocityRmsMmS < machineClass.cdThresholdMmS -> IsoSeverityZone.ZONE_C_UNSATISFACTORY
+        else -> IsoSeverityZone.ZONE_D_UNACCEPTABLE
     }
 
     fun extractTopPeaks(

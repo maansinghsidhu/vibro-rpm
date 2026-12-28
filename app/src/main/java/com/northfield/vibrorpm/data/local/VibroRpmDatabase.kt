@@ -21,14 +21,12 @@ abstract class VibroRpmDatabase : RoomDatabase() {
         @Volatile
         private var instance: VibroRpmDatabase? = null
 
-        fun getInstance(context: Context): VibroRpmDatabase {
-            return instance ?: synchronized(this) {
-                instance ?: Room.databaseBuilder(
-                    context.applicationContext,
-                    VibroRpmDatabase::class.java,
-                    "vibrorpm.db",
-                ).build().also { instance = it }
-            }
+        fun getInstance(context: Context): VibroRpmDatabase = instance ?: synchronized(this) {
+            instance ?: Room.databaseBuilder(
+                context.applicationContext,
+                VibroRpmDatabase::class.java,
+                "vibrorpm.db",
+            ).build().also { instance = it }
         }
     }
 }

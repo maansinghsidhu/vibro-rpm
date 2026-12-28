@@ -133,6 +133,7 @@ spotless {
             mapOf(
                 "ktlint_standard_function-naming" to "disabled",
                 "ktlint_standard_filename" to "disabled",
+                "ktlint_standard_function-expression-body" to "disabled",
             ),
         )
     }

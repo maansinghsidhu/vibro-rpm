@@ -143,11 +143,9 @@ fun IsoSeverityMeterBar(
     }
 }
 
-private fun isoZoneColor(zone: IsoSeverityZone, isDark: Boolean): Color {
-    return when (zone) {
-        IsoSeverityZone.ZONE_A_GOOD -> if (isDark) IsoZoneAGreenDark else IsoZoneAGreenLight
-        IsoSeverityZone.ZONE_B_SATISFACTORY -> if (isDark) IsoZoneBBlueDark else IsoZoneBBlueLight
-        IsoSeverityZone.ZONE_C_UNSATISFACTORY -> if (isDark) IsoZoneCAmberDark else IsoZoneCAmberLight
-        IsoSeverityZone.ZONE_D_UNACCEPTABLE -> if (isDark) IsoZoneDRedDark else IsoZoneDRedLight
-    }
+private fun isoZoneColor(zone: IsoSeverityZone, isDark: Boolean): Color = when (zone) {
+    IsoSeverityZone.ZONE_A_GOOD -> if (isDark) IsoZoneAGreenDark else IsoZoneAGreenLight
+    IsoSeverityZone.ZONE_B_SATISFACTORY -> if (isDark) IsoZoneBBlueDark else IsoZoneBBlueLight
+    IsoSeverityZone.ZONE_C_UNSATISFACTORY -> if (isDark) IsoZoneCAmberDark else IsoZoneCAmberLight
+    IsoSeverityZone.ZONE_D_UNACCEPTABLE -> if (isDark) IsoZoneDRedDark else IsoZoneDRedLight
 }
