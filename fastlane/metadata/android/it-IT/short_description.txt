@@ -1,0 +1,1 @@
+Analizzatore vibrazioni FFT e ISO 10816 per cuscinetti, motori e ventole HVAC.

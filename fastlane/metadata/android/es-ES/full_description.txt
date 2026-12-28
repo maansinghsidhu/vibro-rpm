@@ -1,0 +1,15 @@
+VibroRpm convierte su dispositivo Android en una mesa de trabajo de vibración FFT de eje dividido, RPM de eje y frecuencia de falla de rodamientos construida para técnicos de confiabilidad, especialistas en HVAC e ingenieros de maquinaria rotativa.
+
+CARACTERÍSTICAS PRINCIPALES GRATUITAS (100% OFFLINE · SIN ANUNCIOS · SIN INICIO DE SESIÓN)
+• Cascada FFT de acelerómetro triaxial + micrófono acústico: vea espectros de velocidad RMS en tiempo real (mm/s, 10–400 Hz), historial de cascada térmica y espectros acústicos en dBFS lado a lado.
+• Peine de armónicos RPM de eje 1X arrastrable: detecte automáticamente la velocidad del eje sincrónico mediante estimación de cepstrum real o arrastre el peine de armónicos 1X–5X directamente a través del espectro con topes táctiles.
+• Calculadoras de fallas cinemáticas de rodamientos: superposiciones de cursor BPFO, BPFI, BSF, FTF y frecuencia de paso de álabes (BPF) de ventiladores HVAC utilizando presets integrados SKF, NSK, FAG y Timken.
+• Medidor de severidad de velocidad RMS ISO 10816 / 20816: evaluación codificada por colores Zona A/B/C/D en Clases de Máquina I–IV.
+• Exportaciones limpias de campo: guarde instantáneas de inspección local y comparta tablas de picos CSV o informes de inspección en texto plano.
+• Tile de verificación rápida nativa de Android y widget de inicio: inicie una instantánea de vibración de campo de 10 segundos directamente desde Configuración rápida o supervise su activo inspeccionado más reciente en su pantalla de inicio.
+
+ACTUALIZACIÓN VIBRORPM PRO
+• Escáner de placa de motor e IA de triaje de fallas (Gemini 2.5 Flash): seleccione la foto de la placa de un motor para extraer polos, RPM nominales y geometría de rodamientos, además de triaje de mantenimiento automatizado.
+• Certificados de diagnóstico PDF con marca: exporte informes de vibración PDF profesionales listos para clientes con gráficos de espectro incrustados.
+• Perfiles de flota ilimitados y rodamientos personalizados: gestione instalaciones de múltiples activos y geometrías de rodamientos personalizadas.
+• Sincronización cloud tenant opcional: inicie sesión con Google para respaldar máquinas e inspecciones FFT entre dispositivos.

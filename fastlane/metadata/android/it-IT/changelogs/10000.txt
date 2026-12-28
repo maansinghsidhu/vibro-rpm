@@ -1,0 +1,7 @@
+Rilascio iniziale 1.0.0 di VibroRpm:
+- Canvas a cascata FFT accelerometro triassiale e microfono acustico
+- Pettine armonico RPM 1X–5X trascinabile e blocco automatico real-cepstrum
+- Cursori guasto BPFO, BPFI, BSF, FTF e BPF ventola
+- Zone di severità ISO 10816, registro ispezioni e-sportazioni CSV/PDF
+- Tile di controllo rapido e widget Glance
+- OCR targhetta IA Pro, flotta illimitata e sync cloud

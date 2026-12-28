@@ -1,0 +1,15 @@
+VibroRpm transforme votre appareil Android en un établi de vibration FFT triaxial, RPM d'arbre et fréquence de défaut de roulement conçu pour les techniciens de fiabilité, spécialistes HVAC et ingénieurs en maintenance.
+
+FONCTIONNALITÉS GRATUITES CLÉS (100% HORS-LIGNE · SANS PUBS · SANS CONNEXION)
+• Cascade FFT accéléromètre triaxial + micro acoustique : visualisez les spectres de vitesse RMS en temps réel (mm/s, 10–400 Hz), l'historique en cascade thermique et les spectres acoustiques dBFS côte à côte.
+• Peigne d'harmoniques RPM d'arbre 1X déplaçable : détectez automatiquement la vitesse synchrone par estimation cepstrum ou glissez le peigne 1X–5X directement sur le spectre avec crans tactiles.
+• Calculateurs de défauts cinématiques de roulements : curseurs BPFO, BPFI, BSF, FTF et fréquence de passage d'aubes (BPF) avec préréglages SKF, NSK, FAG et Timken intégrés.
+• Sévérité de vitesse RMS ISO 10816 / 20816 : évaluation colorée Zones A/B/C/D pour Classes de machines I–IV.
+• Exports de terrain propres : enregistrez des instantanés locaux et partagez des tableaux CSV ou des rapports textuels.
+• Tuile de vérification rapide Android et widget d'accueil : lancez un instantané de vibration de 10s depuis les paramètres rapides ou suivez votre actif récent sur l'écran d'accueil.
+
+MISE À NIVEAU VIBRORPM PRO
+• Scanner de plaque moteur IA &amp; triage des défauts (Gemini 2.5 Flash) : scannez une plaque pour extraire pôles, RPM et géométrie des roulements.
+• Certificats PDF professionnels : exportez des rapports de vibration PDF prêts pour les clients avec graphiques intégrés.
+• Parc de machines illimité &amp; roulements personnalisés : gérez plusieurs installations et des géométries sur mesure.
+• Synchronisation Cloud optionnelle : connectez-vous avec Google pour sauvegarder vos profils et inspections sur tous vos appareils.

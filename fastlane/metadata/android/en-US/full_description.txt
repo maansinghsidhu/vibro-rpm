@@ -1,0 +1,15 @@
+VibroRpm turns your Android device into a split-pane vibration FFT, shaft RPM, and bearing fault-frequency workbench built for reliability technicians, HVAC specialists, and rotating machinery engineers.
+
+KEY FREE FEATURES (100% OFFLINE · ZERO ADS · NO LOGIN REQUIRED)
+• Split Tri-Axis Accelerometer + Acoustic Mic FFT Waterfall: View real-time velocity RMS spectra (mm/s, 10–400 Hz), scrolling thermal waterfall history, and acoustic dBFS spectra side by side.
+• Draggable 1X Shaft RPM Harmonic Comb: Auto-detect synchronous shaft speed via real-cepstrum estimation or drag the 1X–5X harmonic comb directly across the spectrum with tactile detents.
+• Bearing Kinematic Fault Calculators: Instant BPFO, BPFI, BSF, FTF, and HVAC fan Blade-Pass Frequency (BPF) cursor overlays using built-in SKF, NSK, FAG, and Timken bearing presets.
+• ISO 10816 / 20816 Velocity-RMS Severity Meter: Color-coded Zone A/B/C/D evaluation across Machine Classes I–IV.
+• Clean Field Exports: Save local inspection snapshots and share CSV peak tables or plain-text inspection readouts.
+• Native Android Quick-Check Tile & Home Widget: Launch a 10-second field vibration snapshot straight from Quick Settings or monitor your last inspected asset on your home screen.
+
+VIBRORPM PRO UPGRADE
+• AI Nameplate Scanner & Fault Triage (Gemini 2.5 Flash): Pick a motor nameplate photo to extract poles, rated RPM, and bearing geometry, plus automated maintenance triage.
+• Branded PDF Diagnostic Certificates: Export client-ready PDF vibration reports with embedded spectrum plots.
+• Unlimited Fleet Profiles & Custom Bearings: Manage multi-asset facilities and custom bearing geometries.
+• Optional Tenant Cloud Sync: Sign in with Google to back up machines and FFT inspections across devices.

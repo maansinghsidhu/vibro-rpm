@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">Lager-FFT- &amp; Drehzahl-Analysator</string>
+    <string name="tile_quick_check_label">VibroRpm Schnellcheck</string>
+    <string name="widget_name">VibroRpm Telemetrie</string>
+    <string name="widget_description">Neueste ISO 10816 Geschwindigkeits-RMS und 1X Wellen-RPM Telemetrie</string>
+    <string name="widget_empty_title">Kein FFT-Schnappschuss</string>
+    <string name="widget_open_workbench">Arbeitsbereich öffnen</string>
+    <string name="shortcut_quick_check_short">Schnellprüfung</string>
+    <string name="shortcut_quick_check_long">10s Feld-FFT Schnellprüfung</string>
+    <string name="shortcut_bearings_short">Wälzlager</string>
+    <string name="shortcut_bearings_long">Lagerschadens-Rechner</string>
+
+    <string name="tab_spectrum">Spektrum &amp; RPM</string>
+    <string name="tab_bearings">Wälzlager &amp; BPF</string>
+    <string name="tab_assets">Anlagen &amp; Verlauf</string>
+    <string name="tab_ai_sync">KI &amp; Sync</string>
+
+    <string name="source_bench_sim">Prüfstand-Sim</string>
+    <string name="source_live_fusion">Live-Dualfusion</string>
+    <string name="btn_settings">Einstellungen</string>
+    <string name="btn_pro_badge">PRO</string>
+    <string name="btn_upgrade_pro">Auf Pro upgraden</string>
+    <string name="btn_lock_rpm">1X RPM sperren</string>
+    <string name="btn_unlock_rpm">Auto entsperren</string>
+    <string name="btn_auto_cepstrum">Auto-Cepstrum</string>
+    <string name="btn_capture_snapshot">Schnappschuss erfassen</string>
+    <string name="btn_export_csv">CSV exportieren</string>
+    <string name="btn_export_txt">Messwert exportieren</string>
+    <string name="btn_export_pdf">PDF-Zertifikat</string>
+    <string name="btn_grant_mic">Mikrofon-Fusion aktivieren</string>
+
+    <string name="label_iso_severity">ISO 10816 Geschwindigkeit RMS</string>
+    <string name="label_iso_class">ISO-Klasse</string>
+    <string name="label_shaft_rpm">Wellen-1X-RPM</string>
+    <string name="label_peak_accel">Spitzenbeschleunigung</string>
+    <string name="label_envelope_g">Lager-Hüllkurve</string>
+    <string name="label_cepstrum_conf">Cepstrum-Sperre</string>
+    <string name="label_axis_mode">Beschleunigungsachse</string>
+    <string name="label_bench_scenario">Prüfstand-Fehlerprofil</string>
+    <string name="label_canvas_accel_band">DREIACHSEN-GESCHWINDIGKEITS-FFT (mm/s · 0–400 Hz)</string>
+    <string name="label_canvas_acoustic_band">AKUSTISCHE MIKROFON-FFT (dBFS · 0–2 kHz)</string>
+    <string name="label_drag_rpm_hint">1X-Kamm horizontal ziehen, um Wellenharmonische auszurichten</string>
+
+    <string name="zone_a_good">Zone A · Gut</string>
+    <string name="zone_b_satisfactory">Zone B · Zufriedenstellend</string>
+    <string name="zone_c_unsatisfactory">Zone C · Unzufriedenstellend</string>
+    <string name="zone_d_unacceptable">Zone D · Unzulässig</string>
+
+    <string name="scenario_healthy">Ausgewogen gesund</string>
+    <string name="scenario_imbalance">1X Rotorunwucht</string>
+    <string name="scenario_misalignment">2X Fehlausrichtung</string>
+    <string name="scenario_bpfo">Außenring-BPFO</string>
+    <string name="scenario_bpfi">Innenring-BPFI</string>
+    <string name="scenario_fan_bpf">HVAC-Schaufeldurchgang</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">Lager-Voreinstellung</string>
+    <string name="bearing_balls_label">Wälzkörper (N)</string>
+    <string name="bearing_ball_dia_label">Kugeldurchmesser d (mm)</string>
+    <string name="bearing_pitch_dia_label">Teilkreisdurchmesser D (mm)</string>
+    <string name="bearing_angle_label">Kontaktwinkel (°)</string>
+    <string name="bearing_fan_blades_label">Ventilatorschaufeln</string>
+    <string name="btn_save_custom_bearing">Benutzerdefiniertes Lager speichern</string>
+    <string name="label_fault_cursors_table">Kinematische Fehlerfrequenzen</string>
+    <string name="label_dominant_peaks">Dominante Spektralspitzen</string>
+
+    <string name="assets_active_machine">Aktives Maschinenprofil</string>
+    <string name="btn_add_machine">Maschine hinzufügen</string>
+    <string name="btn_import_json">Flotten-JSON importieren</string>
+    <string name="btn_export_json">Flotten-JSON exportieren</string>
+    <string name="label_inspection_history">Gespeicherte FFT-Schnappschüsse</string>
+    <string name="empty_inspections_title">Noch keine Schnappschüsse erfasst</string>
+    <string name="empty_inspections_body">Tippen Sie auf Schnappschuss erfassen, um ISO-Schweregrad und Spektralspitzen zu protokollieren.</string>
+
+    <string name="ai_nameplate_title">KI-Typenschild &amp; Schadensdiagnose</string>
+    <string name="ai_nameplate_subtitle">Scannen Sie ein Motortypenschild mit Gemini 2.5 Flash, um Pole, Drehzahl und Lagergeometrie zu extrahieren.</string>
+    <string name="btn_pick_nameplate">Typenschildfoto scannen</string>
+    <string name="btn_run_ai_triage">Spektraldiagnose ausführen</string>
+    <string name="sync_cloud_title">Pro Fleet Cloud-Synchronisierung</string>
+    <string name="sync_cloud_subtitle">Optionaler Google-Login zum Synchronisieren von Maschinenprofilen und Inspektionen mit Ihrem privaten Workspace.</string>
+    <string name="btn_google_signin">Mit Google anmelden</string>
+    <string name="btn_sync_now">Jetzt synchronisieren</string>
+    <string name="btn_sign_out">Abmelden</string>
+
+    <string name="paywall_title">VibroRpm Pro freischalten</string>
+    <string name="paywall_subtitle">Entwickelt für Zuverlässigkeitsingenieure, HVAC-Techniker und Instandhaltungsteams.</string>
+    <string name="paywall_feat_ai">Motortypenschild-Scanner &amp; Fehlerdiagnose durch Gemini 2.5 Flash</string>
+    <string name="paywall_feat_pdf">Professionelle Kunden-PDF-Schwingungs- und Lagerzertifikate</string>
+    <string name="paywall_feat_fleet">Unbegrenzte Maschinenflotte &amp; benutzerdefinierte Lagerprofile</string>
+    <string name="paywall_feat_sync">Geräteübergreifendes Cloud-Backup &amp; Sync</string>
+    <string name="plan_monthly_title">Pro Monatlich</string>
+    <string name="plan_yearly_title">Pro Jährlich · Bester Wert</string>
+    <string name="plan_lifetime_title">Pro Dauerhafte Freischaltung</string>
+    <string name="btn_restore_purchases">Käufe wiederherstellen</string>
+    <string name="btn_close">Schließen</string>
+    <string name="label_debug_pro_preview">Debug- / Offline-Pro-Vorschau</string>
+
+    <string name="settings_title">Arbeitsbereich-Einstellungen</string>
+    <string name="settings_dynamic_color">Material You Dynamische Farbe</string>
+    <string name="settings_pro_tier">Pro-Stufen-Vorschau</string>
+    <string name="settings_privacy_note" formatted="false">Die FFT- und Lageranalyse läuft zu 100% offline. Mikrofon und Cloud-Sync sind streng optional.</string>
+
+    <string name="dialog_add_machine_title">Neues Maschinenprofil</string>
+    <string name="field_machine_name">Maschinenname</string>
+    <string name="field_asset_tag">Anlagennummer</string>
+    <string name="field_nominal_rpm">Nenndrehzahl</string>
+    <string name="btn_save">Speichern</string>
+    <string name="btn_cancel">Abbrechen</string>
+    <string name="btn_delete">Löschen</string>
+
+    <string name="msg_snapshot_saved">Schnappschuss im lokalen Inspektionsprotokoll gespeichert.</string>
+    <string name="msg_pro_required">In VibroRpm Pro verfügbar — tippen Sie auf PRO zum Freischalten oder Testen.</string>
+    <string name="msg_export_ready">Export erstellt und bereit zum Teilen.</string>
+</resources>

@@ -1,0 +1,15 @@
+VibroRpm mengubah perangkat Android Anda menjadi workbench FFT getaran split-pane, RPM poros, dan frekuensi kerusakan bearing yang dibangun untuk teknisi keandalan, spesialis HVAC, dan insinyur mesin berputar.
+
+FITUR GRATIS UTAMA (100% OFFLINE · TANPA IKLAN · TIDAK PERLU LOGIN)
+• Air Terjun FFT Akselerometer Tri-Axis Split + Mic Akustik: Lihat spektrum RMS kecepatan waktu nyata (mm/s, 10–400 Hz), riwayat air terjun termal bergulير, dan spektrum dBFS akustik berdampingan.
+• Sisir Harmonik RPM Poros 1X yang Dapat Diseret: Deteksi otomatis kecepatan poros sinkron melalui estimasi cepstrum nyata atau seret sisir harmonik 1X–5X langsung di seberang spektrum dengan detent taktil.
+• Kalkulator Kerusakan Kinematik Bearing: Overlay kursor BPFO, BPFI, BSF, FTF, dan Frekuensi Pass-Blade (BPF) kipas HVAC instan menggunakan preset bearing SKF, NSK, FAG, dan Timken bawaan.
+• Meter Keparahan Kecepatan-RMS ISO 10816 / 20816: Evaluasi Zona A/B/C/D dengan kode warna di seluruh Kelas Mesin I–IV.
+• Ekspor Lapangan Bersih: Simpan snapshot inspeksi lokal dan bagikan tabel puncak CSV atau pembacaan inspeksi teks biasa.
+• Ubin Cek Cepat & Widget Beranda Android Asli: Luncurkan snapshot getaran lapangan 10 detik langsung dari Pengaturan Cepat atau pantau aset terakhir yang Anda periksa di layar beranda.
+
+PENINGKATAN VIBRORPM PRO
+• Pemindai Nameplate AI & Triage Kerusakan (Gemini 2.5 Flash): Pilih foto nameplate motor untuk mengekstrak kutub, RPM terukur, dan geometri bearing.
+• Sertifikat Diagnostik PDF Bermerek: Ekspor laporan getaran PDF siap klien dengan plot spektrum tertanam.
+• Profil Armada Tak Terbatas & Bearing Kustom: Kelola fasilitas multi-aset dan geometri bearing kustom.
+• Sinkronisasi Cloud Tenant Opsional: Masuk dengan Google untuk mencadangkan mesin dan inspeksi FFT di seluruh perangkat.

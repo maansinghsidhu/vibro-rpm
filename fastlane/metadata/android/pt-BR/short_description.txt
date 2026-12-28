@@ -1,0 +1,1 @@
+Analisador FFT de vibração, RPM 1X, rolamentos e ISO 10816 para motores HVAC.

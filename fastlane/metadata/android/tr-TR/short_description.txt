@@ -1,0 +1,1 @@
+Rulman, motor ve HVAC fan FFT titreşimi, 1X RPM ve ISO 10816 arıza analizörü.

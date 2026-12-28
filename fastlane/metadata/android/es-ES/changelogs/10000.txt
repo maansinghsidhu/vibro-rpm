@@ -1,0 +1,7 @@
+Lanzamiento inicial 1.0.0 de VibroRpm:
+- Cascada FFT dual de acelerómetro triaxial y micrófono
+- Peine armónico 1X–5X arrastrable y bloqueo cepstral de RPM
+- Cursores de fallo BPFO, BPFI, BSF, FTF y BPF de ventiladores
+- Severidad ISO 10816, registro Room y exportación CSV/PDF
+- Mosaico rápido Quick Settings y widget Glance
+- Escáner IA de placas, flota ilimitada y sincronización en la nube

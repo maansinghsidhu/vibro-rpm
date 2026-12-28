@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">Analizador FFT y RPM de rodamientos</string>
+    <string name="tile_quick_check_label">Prueba VibroRpm</string>
+    <string name="widget_name">Telemetría VibroRpm</string>
+    <string name="widget_description">Última telemetría de velocidad RMS ISO 10816 y RPM de eje 1X</string>
+    <string name="widget_empty_title">Sin captura FFT</string>
+    <string name="widget_open_workbench">Abrir banco de trabajo</string>
+    <string name="shortcut_quick_check_short">Verificación rápida</string>
+    <string name="shortcut_quick_check_long">Verificación rápida FFT de 10s</string>
+    <string name="shortcut_bearings_short">Rodamientos</string>
+    <string name="shortcut_bearings_long">Calculadora de fallas de rodamientos</string>
+
+    <string name="tab_spectrum">Espectro y RPM</string>
+    <string name="tab_bearings">Rodamientos y BPF</string>
+    <string name="tab_assets">Activos e historial</string>
+    <string name="tab_ai_sync">IA y sincronización</string>
+
+    <string name="source_bench_sim">Simulador de banco</string>
+    <string name="source_live_fusion">Fusión dual en vivo</string>
+    <string name="btn_settings">Configuración</string>
+    <string name="btn_pro_badge">PRO</string>
+    <string name="btn_upgrade_pro">Actualizar a Pro</string>
+    <string name="btn_lock_rpm">Bloquear RPM 1X</string>
+    <string name="btn_unlock_rpm">Desbloquear auto</string>
+    <string name="btn_auto_cepstrum">Cepstrum automático</string>
+    <string name="btn_capture_snapshot">Capturar instantánea</string>
+    <string name="btn_export_csv">Exportar CSV</string>
+    <string name="btn_export_txt">Exportar lectura</string>
+    <string name="btn_export_pdf">Certificado PDF</string>
+    <string name="btn_grant_mic">Habilitar fusión de micrófono</string>
+
+    <string name="label_iso_severity">Velocidad RMS ISO 10816</string>
+    <string name="label_iso_class">Clase ISO</string>
+    <string name="label_shaft_rpm">RPM de eje 1X</string>
+    <string name="label_peak_accel">Aceleración pico</string>
+    <string name="label_envelope_g">Env. rodamiento</string>
+    <string name="label_cepstrum_conf">Bloqueo Cepstrum</string>
+    <string name="label_axis_mode">Eje de acelerómetro</string>
+    <string name="label_bench_scenario">Perfil de falla de banco</string>
+    <string name="label_canvas_accel_band">FFT DE VELOCIDAD TRI-AXIS (mm/s · 0–400 Hz)</string>
+    <string name="label_canvas_acoustic_band">FFT DE MICRÓFONO ACÚSTICO (dBFS · 0–2 kHz)</string>
+    <string name="label_drag_rpm_hint">Arrastre el peine 1X horizontalmente para alinear los armónicos del eje</string>
+
+    <string name="zone_a_good">Zona A · Bueno</string>
+    <string name="zone_b_satisfactory">Zona B · Satisfactorio</string>
+    <string name="zone_c_unsatisfactory">Zona C · Insatisfactorio</string>
+    <string name="zone_d_unacceptable">Zona D · Inaceptable</string>
+
+    <string name="scenario_healthy">Sano equilibrado</string>
+    <string name="scenario_imbalance">Desequilibrio de rotor 1X</string>
+    <string name="scenario_misalignment">Desalineación 2X</string>
+    <string name="scenario_bpfo">BPFO de pista exterior</string>
+    <string name="scenario_bpfi">BPFI de pista interior</string>
+    <string name="scenario_fan_bpf">Paso de álabes HVAC</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">Preset de rodamiento</string>
+    <string name="bearing_balls_label">Elementos rodantes (N)</string>
+    <string name="bearing_ball_dia_label">Diámetro de bola d (mm)</string>
+    <string name="bearing_pitch_dia_label">Diámetro de paso D (mm)</string>
+    <string name="bearing_angle_label">Ángulo de contacto (°)</string>
+    <string name="bearing_fan_blades_label">Álabes de ventilador</string>
+    <string name="btn_save_custom_bearing">Guardar rodamiento personalizado</string>
+    <string name="label_fault_cursors_table">Frecuencias de falla cinemática</string>
+    <string name="label_dominant_peaks">Picos espectrales dominantes</string>
+
+    <string name="assets_active_machine">Perfil de máquina activo</string>
+    <string name="btn_add_machine">Agregar máquina</string>
+    <string name="btn_import_json">Importar JSON de flota</string>
+    <string name="btn_export_json">Exportar JSON de flota</string>
+    <string name="label_inspection_history">Instantáneas FFT guardadas</string>
+    <string name="empty_inspections_title">Aún no hay instantáneas capturadas</string>
+    <string name="empty_inspections_body">Toque Capturar instantánea para registrar la severidad ISO y los picos espectrales.</string>
+
+    <string name="ai_nameplate_title">Placa de motor IA y triaje de fallas</string>
+    <string name="ai_nameplate_subtitle">Escanee la foto de la placa de un motor con Gemini 2.5 Flash para extraer polos, RPM y geometría de rodamientos.</string>
+    <string name="btn_pick_nameplate">Escanear foto de placa</string>
+    <string name="btn_run_ai_triage">Ejecutar triaje de espectro</string>
+    <string name="sync_cloud_title">Sincronización cloud Pro Fleet</string>
+    <string name="sync_cloud_subtitle">Inicio de sesión opcional con Google para sincronizar perfiles de máquinas e inspecciones con su espacio de trabajo privado.</string>
+    <string name="btn_google_signin">Iniciar sesión con Google</string>
+    <string name="btn_sync_now">Sincronizar ahora</string>
+    <string name="btn_sign_out">Cerrar sesión</string>
+
+    <string name="paywall_title">Desbloquear VibroRpm Pro</string>
+    <string name="paywall_subtitle">Diseñado para ingenieros de confiabilidad, técnicos de HVAC y equipos de maquinaria rotativa.</string>
+    <string name="paywall_feat_ai">Escáner de placa de motor y triaje de fallas por Gemini 2.5 Flash</string>
+    <string name="paywall_feat_pdf">Certificado PDF profesional de vibración y rodamientos para clientes</string>
+    <string name="paywall_feat_fleet">Flota de máquinas ilimitada y presets de rodamientos personalizados</string>
+    <string name="paywall_feat_sync">Respaldo y sincronización en la nube multi-dispositivo</string>
+    <string name="plan_monthly_title">Pro mensual</string>
+    <string name="plan_yearly_title">Pro anual · Mejor valor</string>
+    <string name="plan_lifetime_title">Desbloqueo Pro de por vida</string>
+    <string name="btn_restore_purchases">Restaurar compras</string>
+    <string name="btn_close">Cerrar</string>
+    <string name="label_debug_pro_preview">Vista previa de depuración / Pro offline</string>
+
+    <string name="settings_title">Configuración del banco de trabajo</string>
+    <string name="settings_dynamic_color">Color dinámico Material You</string>
+    <string name="settings_pro_tier">Vista previa de nivel Pro</string>
+    <string name="settings_privacy_note" formatted="false">El análisis FFT y de rodamientos principal se ejecuta 100% offline. El micrófono y la sincronización en la nube son estrictamente opcionales.</string>
+
+    <string name="dialog_add_machine_title">Nuevo perfil de máquina</string>
+    <string name="field_machine_name">Nombre de máquina</string>
+    <string name="field_asset_tag">Etiqueta de activo</string>
+    <string name="field_nominal_rpm">RPM nominales</string>
+    <string name="btn_save">Guardar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_delete">Eliminar</string>
+
+    <string name="msg_snapshot_saved">Instantánea guardada en el registro de inspección local.</string>
+    <string name="msg_pro_required">Disponible en VibroRpm Pro — toque PRO para desbloquear o probar.</string>
+    <string name="msg_export_ready">Exportación generada y lista para compartir.</string>
+</resources>
