@@ -133,8 +133,9 @@ fun IsoSeverityMeterBar(
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.testTag("txt_effective_rpm"),
             )
+            val accelStr = String.format(Locale.US, "%.3f", peakAccelG)
             Text(
-                text = "${stringResource(R.string.label_peak_accel)}: ${String.format(Locale.US, "%.3f", peakAccelG)} g (est ${detectedRpm.toInt()})",
+                text = "${stringResource(R.string.label_peak_accel)}: $accelStr g (est ${detectedRpm.toInt()})",
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

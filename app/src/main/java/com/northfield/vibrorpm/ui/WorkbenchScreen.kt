@@ -2,6 +2,7 @@ package com.northfield.vibrorpm.ui
 
 import android.Manifest
 import android.app.Activity
+import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -49,8 +50,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -85,6 +86,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.northfield.vibrorpm.R
+import com.northfield.vibrorpm.data.local.FftInspectionEntity
+import com.northfield.vibrorpm.data.local.MachineProfileEntity
 import com.northfield.vibrorpm.domain.AxisMode
 import com.northfield.vibrorpm.domain.BenchFaultScenario
 import com.northfield.vibrorpm.domain.IsoMachineClass
@@ -109,28 +112,14 @@ fun WorkbenchScreen(
     val activity = context as? Activity
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val micPermissionLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.RequestPermission(),
-    ) { granted ->
-        if (granted) {
-            viewModel.toggleSignalSource()
-        }
+    val micLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) viewModel.toggleSignalSource()
     }
-
-    val photoPickerLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.runAiNameplateAnalysis(uri)
-        }
+    val photoLauncher = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        if (uri != null) viewModel.runAiNameplateAnalysis(uri)
     }
-
-    val jsonImportLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            viewModel.importFleetJson(uri)
-        }
+    val jsonLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) viewModel.importFleetJson(uri)
     }
 
     LaunchedEffect(state.snackbarMessage) {
@@ -151,10 +140,8 @@ fun WorkbenchScreen(
                 signalSource = state.signalSource,
                 isPro = state.billingState.isPro,
                 onToggleSource = {
-                    if (state.signalSource == SignalSource.BENCH_SIMULATOR &&
-                        !viewModel.hasMicrophonePermission()
-                    ) {
-                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    if (state.signalSource == SignalSource.BENCH_SIMULATOR && !viewModel.hasMicrophonePermission()) {
+                        micLauncher.launch(Manifest.permission.RECORD_AUDIO)
                     } else {
                         viewModel.toggleSignalSource()
                     }
@@ -167,108 +154,122 @@ fun WorkbenchScreen(
             )
         },
     ) { innerPadding ->
-        BoxWithConstraints(
+        WorkbenchBody(
+            state = state,
+            viewModel = viewModel,
+            onRequestMic = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) },
+            onPickNameplate = {
+                photoLauncher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            },
+            onImportJson = { jsonLauncher.launch(arrayOf("application/json", "text/*")) },
+            onSignInGoogle = { if (activity != null) viewModel.signInGoogle(activity) },
+            onShareIntent = { intent -> runCatching { context.startActivity(intent) } },
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .navigationBarsPadding()
                 .imePadding(),
-        ) {
-            val isWide = maxWidth >= 720.dp
-            if (isWide) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .weight(0.52f)
-                            .fillMaxHeight()
-                            .verticalScroll(rememberScrollState()),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        TelemetryAndCanvasPane(state = state, viewModel = viewModel)
-                    }
-                    Column(
-                        modifier = Modifier
-                            .weight(0.48f)
-                            .fillMaxHeight(),
-                    ) {
-                        InspectorTabBar(
-                            activeTab = state.activeTab,
-                            onSelectTab = viewModel::selectTab,
-                        )
-                        Column(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(top = 8.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            InspectorDeckContent(
-                                state = state,
-                                viewModel = viewModel,
-                                onRequestMic = { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-                                onPickNameplate = {
-                                    photoPickerLauncher.launch(
-                                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                                    )
-                                },
-                                onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "text/*")) },
-                                onSignInGoogle = { if (activity != null) viewModel.signInGoogle(activity) },
-                                onShareIntent = { intent -> runCatching { context.startActivity(intent) } },
-                            )
-                        }
-                    }
-                }
-            } else {
+        )
+    }
+
+    WorkbenchOverlays(state = state, activity = activity, viewModel = viewModel)
+}
+
+@Composable
+private fun WorkbenchBody(
+    state: WorkbenchUiState,
+    viewModel: WorkbenchViewModel,
+    onRequestMic: () -> Unit,
+    onPickNameplate: () -> Unit,
+    onImportJson: () -> Unit,
+    onSignInGoogle: () -> Unit,
+    onShareIntent: (Intent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier) {
+        if (maxWidth >= 720.dp) {
+            Row(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 Column(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                        .weight(0.52f)
+                        .fillMaxHeight()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TelemetryAndCanvasPane(state = state, viewModel = viewModel)
-                    InspectorTabBar(
-                        activeTab = state.activeTab,
-                        onSelectTab = viewModel::selectTab,
-                    )
-                    InspectorDeckContent(
-                        state = state,
-                        viewModel = viewModel,
-                        onRequestMic = { micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO) },
-                        onPickNameplate = {
-                            photoPickerLauncher.launch(
-                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
-                            )
-                        },
-                        onImportJson = { jsonImportLauncher.launch(arrayOf("application/json", "text/*")) },
-                        onSignInGoogle = { if (activity != null) viewModel.signInGoogle(activity) },
-                        onShareIntent = { intent -> runCatching { context.startActivity(intent) } },
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
                 }
+                Column(
+                    modifier = Modifier
+                        .weight(0.48f)
+                        .fillMaxHeight(),
+                ) {
+                    InspectorTabBar(activeTab = state.activeTab, onSelectTab = viewModel::selectTab)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 8.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        InspectorDeckContent(
+                            state,
+                            viewModel,
+                            onRequestMic,
+                            onPickNameplate,
+                            onImportJson,
+                            onSignInGoogle,
+                            onShareIntent,
+                        )
+                    }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                TelemetryAndCanvasPane(state = state, viewModel = viewModel)
+                InspectorTabBar(activeTab = state.activeTab, onSelectTab = viewModel::selectTab)
+                InspectorDeckContent(
+                    state,
+                    viewModel,
+                    onRequestMic,
+                    onPickNameplate,
+                    onImportJson,
+                    onSignInGoogle,
+                    onShareIntent,
+                )
+                Spacer(modifier = Modifier.height(16.dp))
             }
         }
     }
+}
 
+@Composable
+private fun WorkbenchOverlays(
+    state: WorkbenchUiState,
+    activity: Activity?,
+    viewModel: WorkbenchViewModel,
+) {
     if (state.showPaywall) {
         PaywallModalSheet(
             billingState = state.billingState,
             onSelectPlan = { productId ->
-                if (activity != null) {
-                    viewModel.launchBillingPlan(activity, productId)
-                }
+                if (activity != null) viewModel.launchBillingPlan(activity, productId)
             },
             onRestorePurchases = viewModel::restorePurchases,
             onToggleDebugPreview = viewModel::setDebugProPreview,
             onDismiss = { viewModel.setShowPaywall(false) },
         )
     }
-
     if (state.showSettings) {
         SettingsDialog(
             dynamicColorEnabled = state.dynamicColorEnabled,
@@ -278,7 +279,6 @@ fun WorkbenchScreen(
             onDismiss = { viewModel.setShowSettings(false) },
         )
     }
-
     if (state.showAddMachineDialog) {
         AddMachineDialog(
             onSave = viewModel::addMachine,
@@ -295,10 +295,7 @@ private fun WorkbenchTopBar(
     onOpenPaywall: () -> Unit,
     onOpenSettings: () -> Unit,
 ) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 2.dp,
-    ) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 2.dp) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -323,7 +320,6 @@ private fun WorkbenchTopBar(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -377,10 +373,7 @@ private fun WorkbenchTopBar(
 }
 
 @Composable
-private fun TelemetryAndCanvasPane(
-    state: WorkbenchUiState,
-    viewModel: WorkbenchViewModel,
-) {
+private fun TelemetryAndCanvasPane(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     IsoSeverityMeterBar(
         rmsVelocityMmS = state.snapshot.rmsVelocityMmS,
         peakAccelG = state.snapshot.peakAccelG,
@@ -390,7 +383,6 @@ private fun TelemetryAndCanvasPane(
         isoZone = state.snapshot.isoZone,
         isoClass = state.isoClass,
     )
-
     DualFftWaterfallCanvas(
         snapshot = state.snapshot,
         waterfallHistory = state.waterfallHistory,
@@ -398,12 +390,7 @@ private fun TelemetryAndCanvasPane(
         cursorVisibility = state.cursorVisibility,
         onRpmDragged = { nextRpm -> viewModel.updateManualRpm(nextRpm, lock = true) },
     )
-
-    // Primary quick-action instrumentation bar
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = viewModel::toggleRpmLock,
             modifier = Modifier
@@ -445,10 +432,7 @@ private fun TelemetryAndCanvasPane(
 }
 
 @Composable
-private fun InspectorTabBar(
-    activeTab: WorkbenchTab,
-    onSelectTab: (WorkbenchTab) -> Unit,
-) {
+private fun InspectorTabBar(activeTab: WorkbenchTab, onSelectTab: (WorkbenchTab) -> Unit) {
     val tabs = listOf(
         WorkbenchTab.SPECTRUM to Pair(R.string.tab_spectrum, "tab_spectrum"),
         WorkbenchTab.BEARINGS to Pair(R.string.tab_bearings, "tab_bearings"),
@@ -485,40 +469,53 @@ private fun InspectorDeckContent(
     onPickNameplate: () -> Unit,
     onImportJson: () -> Unit,
     onSignInGoogle: () -> Unit,
-    onShareIntent: (android.content.Intent) -> Unit,
+    onShareIntent: (Intent) -> Unit,
 ) {
     when (state.activeTab) {
-        WorkbenchTab.SPECTRUM -> SpectrumTabContent(
-            state = state,
-            viewModel = viewModel,
-            onRequestMic = onRequestMic,
-            onShareIntent = onShareIntent,
-        )
-        WorkbenchTab.BEARINGS -> BearingsTabContent(state = state, viewModel = viewModel)
-        WorkbenchTab.ASSETS -> AssetsTabContent(
-            state = state,
-            viewModel = viewModel,
-            onImportJson = onImportJson,
-            onShareIntent = onShareIntent,
-        )
-        WorkbenchTab.AI_SYNC -> AiSyncTabContent(
-            state = state,
-            viewModel = viewModel,
-            onPickNameplate = onPickNameplate,
-            onSignInGoogle = onSignInGoogle,
-        )
+        WorkbenchTab.SPECTRUM -> SpectrumTabContent(state, viewModel, onRequestMic, onShareIntent)
+        WorkbenchTab.BEARINGS -> BearingsTabContent(state, viewModel)
+        WorkbenchTab.ASSETS -> AssetsTabContent(state, viewModel, onImportJson, onShareIntent)
+        WorkbenchTab.AI_SYNC -> AiSyncTabContent(state, viewModel, onPickNameplate, onSignInGoogle)
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SpectrumTabContent(
     state: WorkbenchUiState,
     viewModel: WorkbenchViewModel,
     onRequestMic: () -> Unit,
-    onShareIntent: (android.content.Intent) -> Unit,
+    onShareIntent: (Intent) -> Unit,
 ) {
-    // Fault cursor overlay toggles
+    FaultCursorToggleChips(state = state, viewModel = viewModel)
+    RpmFineTuneRow(state = state, viewModel = viewModel)
+    ScenarioAndIsoSelectors(state = state, viewModel = viewModel)
+    DominantPeaksCard(state = state, viewModel = viewModel)
+    SpectrumExportRow(
+        hasMic = viewModel.hasMicrophonePermission(),
+        viewModel = viewModel,
+        onRequestMic = onRequestMic,
+        onShareIntent = onShareIntent,
+    )
+    if (!state.lastExportPreview.isNullOrBlank()) {
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Text(
+                text = state.lastExportPreview.lines().take(5).joinToString("\n"),
+                style = MaterialTheme.typography.labelSmall,
+                modifier = Modifier
+                    .padding(10.dp)
+                    .testTag("txt_export_preview"),
+            )
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FaultCursorToggleChips(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -528,45 +525,37 @@ private fun SpectrumTabContent(
             selected = state.cursorVisibility.showBpfo,
             onClick = { viewModel.toggleCursor(bpfo = !state.cursorVisibility.showBpfo) },
             label = { Text(stringResource(R.string.cursor_bpfo)) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("chip_cursor_bpfo"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("chip_cursor_bpfo"),
         )
         FilterChip(
             selected = state.cursorVisibility.showBpfi,
             onClick = { viewModel.toggleCursor(bpfi = !state.cursorVisibility.showBpfi) },
             label = { Text(stringResource(R.string.cursor_bpfi)) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("chip_cursor_bpfi"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("chip_cursor_bpfi"),
         )
         FilterChip(
             selected = state.cursorVisibility.showBsf,
             onClick = { viewModel.toggleCursor(bsf = !state.cursorVisibility.showBsf) },
             label = { Text(stringResource(R.string.cursor_bsf)) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("chip_cursor_bsf"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("chip_cursor_bsf"),
         )
         FilterChip(
             selected = state.cursorVisibility.showFtf,
             onClick = { viewModel.toggleCursor(ftf = !state.cursorVisibility.showFtf) },
             label = { Text(stringResource(R.string.cursor_ftf)) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("chip_cursor_ftf"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("chip_cursor_ftf"),
         )
         FilterChip(
             selected = state.cursorVisibility.showBpf,
             onClick = { viewModel.toggleCursor(bpf = !state.cursorVisibility.showBpf) },
             label = { Text(stringResource(R.string.cursor_bpf)) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("chip_cursor_bpf"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("chip_cursor_bpf"),
         )
     }
+}
 
-    // Fine 1X RPM nudges + Auto Cepstrum
+@Composable
+private fun RpmFineTuneRow(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -574,38 +563,26 @@ private fun SpectrumTabContent(
     ) {
         OutlinedButton(
             onClick = { viewModel.updateManualRpm(state.cursors.rpm - 60.0, lock = true) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_rpm_minus"),
-        ) {
-            Text("-60 RPM")
-        }
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_rpm_minus"),
+        ) { Text("-60 RPM") }
         OutlinedButton(
             onClick = { viewModel.updateManualRpm(state.cursors.rpm + 60.0, lock = true) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_rpm_plus"),
-        ) {
-            Text("+60 RPM")
-        }
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_rpm_plus"),
+        ) { Text("+60 RPM") }
         FilledTonalButton(
             onClick = viewModel::snapToAutoCepstrum,
-            modifier = Modifier
-                .weight(1f)
-                .heightIn(min = 48.dp)
-                .testTag("btn_auto_cepstrum"),
+            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_auto_cepstrum"),
         ) {
             Icon(imageVector = Icons.Default.Tune, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = stringResource(R.string.btn_auto_cepstrum),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Text(stringResource(R.string.btn_auto_cepstrum), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
+}
 
-    // Bench fault scenarios
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ScenarioAndIsoSelectors(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     Text(
         text = stringResource(R.string.label_bench_scenario),
         style = MaterialTheme.typography.titleSmall,
@@ -625,14 +602,10 @@ private fun SpectrumTabContent(
                 selected = state.scenario == sc,
                 onClick = { viewModel.selectScenario(sc) },
                 label = { Text(stringResource(resId)) },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("chip_scenario_${sc.name}"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("chip_scenario_${sc.name}"),
             )
         }
     }
-
-    // ISO Machine Class & Axis selectors
     Text(
         text = "${stringResource(R.string.label_iso_class)} · ${stringResource(R.string.label_axis_mode)}",
         style = MaterialTheme.typography.titleSmall,
@@ -647,9 +620,7 @@ private fun SpectrumTabContent(
                 selected = state.isoClass == cls,
                 onClick = { viewModel.selectIsoClass(cls) },
                 label = { Text("ISO ${cls.code}") },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("chip_iso_${cls.code}"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("chip_iso_${cls.code}"),
             )
         }
         AxisMode.entries.forEach { axis ->
@@ -657,37 +628,31 @@ private fun SpectrumTabContent(
                 selected = state.axisMode == axis,
                 onClick = { viewModel.selectAxisMode(axis) },
                 label = { Text(axis.labelKey) },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("chip_axis_${axis.name}"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("chip_axis_${axis.name}"),
             )
         }
     }
+}
 
-    // Dominant Spectral Peaks Table
+@Composable
+private fun DominantPeaksCard(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.label_dominant_peaks),
-                style = MaterialTheme.typography.titleSmall,
-            )
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(text = stringResource(R.string.label_dominant_peaks), style = MaterialTheme.typography.titleSmall)
             state.snapshot.topPeaks.take(5).forEachIndexed { idx, peak ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
+                val freqStr = viewModel.formatDouble(peak.frequencyHz, 1)
+                val velStr = viewModel.formatDouble(peak.velocityMmS, 2)
+                val dbStr = viewModel.formatDouble(peak.acousticDb.toDouble(), 0)
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(
-                        text = "${idx + 1}. ${viewModel.formatDouble(peak.frequencyHz, 1)} Hz ${peak.matchedLabel ?: ""}",
+                        text = "${idx + 1}. $freqStr Hz ${peak.matchedLabel ?: ""}",
                         style = MaterialTheme.typography.labelMedium,
                     )
                     Text(
-                        text = "${viewModel.formatDouble(peak.velocityMmS, 2)} mm/s · ${viewModel.formatDouble(peak.acousticDb.toDouble(), 0)} dB",
+                        text = "$velStr mm/s · $dbStr dB",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.primary,
                     )
@@ -695,8 +660,16 @@ private fun SpectrumTabContent(
             }
         }
     }
+}
 
-    // Export Buttons + Mic Fusion trigger
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SpectrumExportRow(
+    hasMic: Boolean,
+    viewModel: WorkbenchViewModel,
+    onRequestMic: () -> Unit,
+    onShareIntent: (Intent) -> Unit,
+) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -704,9 +677,7 @@ private fun SpectrumTabContent(
     ) {
         OutlinedButton(
             onClick = { viewModel.exportCsvAndShare(onShareIntent) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_export_csv"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_csv"),
         ) {
             Icon(imageVector = Icons.Default.Share, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
@@ -714,28 +685,22 @@ private fun SpectrumTabContent(
         }
         OutlinedButton(
             onClick = { viewModel.exportPlainTextAndShare(onShareIntent) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_export_txt"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_txt"),
         ) {
             Text(stringResource(R.string.btn_export_txt))
         }
         FilledTonalButton(
             onClick = { viewModel.exportPdfCertificate(onShareIntent) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_export_pdf"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_pdf"),
         ) {
             Icon(imageVector = Icons.Default.PictureAsPdf, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
             Text(stringResource(R.string.btn_export_pdf))
         }
-        if (!viewModel.hasMicrophonePermission()) {
+        if (!hasMic) {
             OutlinedButton(
                 onClick = onRequestMic,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_grant_mic"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_grant_mic"),
             ) {
                 Icon(imageVector = Icons.Default.Mic, contentDescription = null)
                 Spacer(modifier = Modifier.width(4.dp))
@@ -743,29 +708,10 @@ private fun SpectrumTabContent(
             }
         }
     }
-
-    if (!state.lastExportPreview.isNullOrBlank()) {
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        ) {
-            Text(
-                text = state.lastExportPreview.lines().take(5).joinToString("\n"),
-                style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier
-                    .padding(10.dp)
-                    .testTag("txt_export_preview"),
-            )
-        }
-    }
 }
 
 @Composable
-private fun BearingsTabContent(
-    state: WorkbenchUiState,
-    viewModel: WorkbenchViewModel,
-) {
+private fun BearingsTabContent(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     Text(
         text = stringResource(R.string.bearing_preset_label),
         style = MaterialTheme.typography.titleSmall,
@@ -784,15 +730,11 @@ private fun BearingsTabContent(
         }
     }
 
-    // Bearing Fault Frequencies Readout Card
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(
-            modifier = Modifier.padding(12.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "${stringResource(R.string.label_fault_cursors_table)} @ ${state.cursors.rpm.toInt()} RPM",
                 style = MaterialTheme.typography.titleSmall,
@@ -805,46 +747,34 @@ private fun BearingsTabContent(
         }
     }
 
-    // Fan blade count stepper
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = "${stringResource(R.string.bearing_fan_blades_label)}: ${state.bladeCount}",
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Text("${stringResource(R.string.bearing_fan_blades_label)}: ${state.bladeCount}", style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(
                 onClick = { viewModel.updateBladeCount(state.bladeCount - 1) },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_blades_minus"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_blades_minus"),
             ) { Text("-") }
             OutlinedButton(
                 onClick = { viewModel.updateBladeCount(state.bladeCount + 1) },
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag("btn_blades_plus"),
+                modifier = Modifier.heightIn(min = 48.dp).testTag("btn_blades_plus"),
             ) { Text("+") }
         }
     }
 
-    // Custom Bearing Editor
+    CustomBearingEditorForm(state = state, viewModel = viewModel)
+}
+
+@Composable
+private fun CustomBearingEditorForm(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
     var codeText by rememberSaveable(state.activeBearing.code) { mutableStateOf(state.activeBearing.code) }
-    var ballsText by rememberSaveable(state.activeBearing.code) {
-        mutableStateOf(state.activeBearing.ballCount.toString())
-    }
-    var ballDiaText by rememberSaveable(state.activeBearing.code) {
-        mutableStateOf(state.activeBearing.ballDiameterMm.toString())
-    }
-    var pitchDiaText by rememberSaveable(state.activeBearing.code) {
-        mutableStateOf(state.activeBearing.pitchDiameterMm.toString())
-    }
-    var angleText by rememberSaveable(state.activeBearing.code) {
-        mutableStateOf(state.activeBearing.contactAngleDeg.toString())
-    }
+    var ballsText by rememberSaveable(state.activeBearing.code) { mutableStateOf(state.activeBearing.ballCount.toString()) }
+    var ballDiaText by rememberSaveable(state.activeBearing.code) { mutableStateOf(state.activeBearing.ballDiameterMm.toString()) }
+    var pitchDiaText by rememberSaveable(state.activeBearing.code) { mutableStateOf(state.activeBearing.pitchDiameterMm.toString()) }
+    var angleText by rememberSaveable(state.activeBearing.code) { mutableStateOf(state.activeBearing.contactAngleDeg.toString()) }
 
     OutlinedTextField(
         value = codeText,
@@ -899,10 +829,7 @@ private fun BearingsTabContent(
                 contactAngleDeg = angleText.toDoubleOrNull() ?: 0.0,
             )
         },
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .testTag("btn_save_custom_bearing"),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_save_custom_bearing"),
     ) {
         Text(stringResource(R.string.btn_save_custom_bearing))
     }
@@ -910,10 +837,7 @@ private fun BearingsTabContent(
 
 @Composable
 private fun FaultRow(name: String, value: String, tag: String) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
-    ) {
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
         Text(text = name, style = MaterialTheme.typography.labelLarge)
         Text(
             text = value,
@@ -930,22 +854,17 @@ private fun AssetsTabContent(
     state: WorkbenchUiState,
     viewModel: WorkbenchViewModel,
     onImportJson: () -> Unit,
-    onShareIntent: (android.content.Intent) -> Unit,
+    onShareIntent: (Intent) -> Unit,
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text = stringResource(R.string.assets_active_machine),
-            style = MaterialTheme.typography.titleSmall,
-        )
+        Text(text = stringResource(R.string.assets_active_machine), style = MaterialTheme.typography.titleSmall)
         FilledTonalButton(
             onClick = { viewModel.setShowAddMachineDialog(true) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_add_machine"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_add_machine"),
         ) {
             Icon(imageVector = Icons.Default.Add, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))
@@ -954,84 +873,28 @@ private fun AssetsTabContent(
     }
 
     state.machines.forEach { machine ->
-        val selected = machine.id == state.activeMachineId
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable { viewModel.selectMachine(machine) },
-            colors = CardDefaults.cardColors(
-                containerColor = if (selected) {
-                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                },
-            ),
-            border = BorderStroke(
-                1.dp,
-                if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
-            ),
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(12.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "${machine.name} (${machine.assetTag})",
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Text(
-                        text = "${machine.nominalRpm.toInt()} RPM · ${machine.bearingCode} · ISO ${machine.isoClassCode}",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (state.machines.size > 1) {
-                    IconButton(
-                        onClick = { viewModel.deleteMachine(machine.id) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.btn_delete),
-                        )
-                    }
-                }
-            }
-        }
+        MachineProfileCard(
+            machine = machine,
+            selected = machine.id == state.activeMachineId,
+            canDelete = state.machines.size > 1,
+            onSelect = { viewModel.selectMachine(machine) },
+            onDelete = { viewModel.deleteMachine(machine.id) },
+        )
     }
 
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         OutlinedButton(
             onClick = { viewModel.exportFleetJson(onShareIntent) },
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_export_json"),
-        ) {
-            Text(stringResource(R.string.btn_export_json))
-        }
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_export_json"),
+        ) { Text(stringResource(R.string.btn_export_json)) }
         OutlinedButton(
             onClick = onImportJson,
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag("btn_import_json"),
-        ) {
-            Text(stringResource(R.string.btn_import_json))
-        }
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_import_json"),
+        ) { Text(stringResource(R.string.btn_import_json)) }
     }
 
     HorizontalDivider()
-
-    Text(
-        text = stringResource(R.string.label_inspection_history),
-        style = MaterialTheme.typography.titleSmall,
-    )
+    Text(text = stringResource(R.string.label_inspection_history), style = MaterialTheme.typography.titleSmall)
 
     if (state.inspections.isEmpty()) {
         Card(
@@ -1039,10 +902,7 @@ private fun AssetsTabContent(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
-                Text(
-                    text = stringResource(R.string.empty_inspections_title),
-                    style = MaterialTheme.typography.titleSmall,
-                )
+                Text(stringResource(R.string.empty_inspections_title), style = MaterialTheme.typography.titleSmall)
                 Text(
                     text = stringResource(R.string.empty_inspections_body),
                     style = MaterialTheme.typography.bodySmall,
@@ -1052,41 +912,78 @@ private fun AssetsTabContent(
         }
     } else {
         state.inspections.take(15).forEach { ins ->
-            val timeStr = SimpleDateFormat("MM-dd HH:mm", Locale.US).format(Date(ins.capturedAtMillis))
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .testTag("card_inspection_${ins.id}"),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(10.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "${ins.machineName} · Zone ${ins.isoZoneCode}",
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        Text(
-                            text = "${viewModel.formatDouble(ins.rmsVelocityMmS)} mm/s · ${ins.shaftRpm.toInt()} RPM · ${ins.dominantFaultLabel} · $timeStr",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    IconButton(
-                        onClick = { viewModel.deleteInspection(ins.id) },
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Delete,
-                            contentDescription = stringResource(R.string.btn_delete),
-                        )
-                    }
+            InspectionHistoryCard(ins = ins, viewModel = viewModel)
+        }
+    }
+}
+
+@Composable
+private fun MachineProfileCard(
+    machine: MachineProfileEntity,
+    selected: Boolean,
+    canDelete: Boolean,
+    onSelect: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onSelect),
+        colors = CardDefaults.cardColors(
+            containerColor = if (selected) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.2f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+        ),
+        border = BorderStroke(
+            1.dp,
+            if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+        ),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${machine.name} (${machine.assetTag})", style = MaterialTheme.typography.titleMedium)
+                Text(
+                    text = "${machine.nominalRpm.toInt()} RPM · ${machine.bearingCode} · ISO ${machine.isoClassCode}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (canDelete) {
+                IconButton(onClick = onDelete, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Icon(imageVector = Icons.Default.Delete, contentDescription = stringResource(R.string.btn_delete))
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InspectionHistoryCard(ins: FftInspectionEntity, viewModel: WorkbenchViewModel) {
+    val timeStr = SimpleDateFormat("MM-dd HH:mm", Locale.US).format(Date(ins.capturedAtMillis))
+    val velStr = viewModel.formatDouble(ins.rmsVelocityMmS)
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("card_inspection_${ins.id}"),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text("${ins.machineName} · Zone ${ins.isoZoneCode}", style = MaterialTheme.typography.titleSmall)
+                Text(
+                    text = "$velStr mm/s · ${ins.shaftRpm.toInt()} RPM · ${ins.dominantFaultLabel} · $timeStr",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = { viewModel.deleteInspection(ins.id) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                Icon(imageVector = Icons.Default.Delete, contentDescription = stringResource(R.string.btn_delete))
             }
         }
     }
@@ -1099,58 +996,45 @@ private fun AiSyncTabContent(
     onPickNameplate: () -> Unit,
     onSignInGoogle: () -> Unit,
 ) {
+    AiNameplateCard(state = state, viewModel = viewModel, onPickNameplate = onPickNameplate)
+    CloudSyncCard(state = state, viewModel = viewModel, onSignInGoogle = onSignInGoogle)
+}
+
+@Composable
+private fun AiNameplateCard(
+    state: WorkbenchUiState,
+    viewModel: WorkbenchViewModel,
+    onPickNameplate: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.ai_nameplate_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.ai_nameplate_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = stringResource(R.string.ai_nameplate_subtitle),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = onPickNameplate,
                     enabled = !state.isAiRunning,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_scan_nameplate"),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_scan_nameplate"),
                 ) {
                     Icon(imageVector = Icons.Default.CameraAlt, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.btn_pick_nameplate),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(stringResource(R.string.btn_pick_nameplate), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 FilledTonalButton(
                     onClick = { viewModel.runAiNameplateAnalysis(null) },
                     enabled = !state.isAiRunning,
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_run_ai_triage"),
+                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_run_ai_triage"),
                 ) {
                     Icon(imageVector = Icons.Default.AutoAwesome, contentDescription = null)
                     Spacer(modifier = Modifier.width(4.dp))
-                    Text(
-                        text = stringResource(R.string.btn_run_ai_triage),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+                    Text(stringResource(R.string.btn_run_ai_triage), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (state.isAiRunning) {
@@ -1160,10 +1044,7 @@ private fun AiSyncTabContent(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .background(
-                            MaterialTheme.colorScheme.surfaceContainerLow,
-                            RoundedCornerShape(8.dp),
-                        )
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow, RoundedCornerShape(8.dp))
                         .padding(10.dp)
                         .testTag("card_ai_result"),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -1173,29 +1054,26 @@ private fun AiSyncTabContent(
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    Text(text = ai.triageSummary, style = MaterialTheme.typography.bodySmall)
-                    Text(
-                        text = ai.priorityAction,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.secondary,
-                    )
+                    Text(ai.triageSummary, style = MaterialTheme.typography.bodySmall)
+                    Text(ai.priorityAction, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.secondary)
                 }
             }
         }
     }
+}
 
+@Composable
+private fun CloudSyncCard(
+    state: WorkbenchUiState,
+    viewModel: WorkbenchViewModel,
+    onSignInGoogle: () -> Unit,
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                text = stringResource(R.string.sync_cloud_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.sync_cloud_title), style = MaterialTheme.typography.titleMedium)
             Text(
                 text = stringResource(R.string.sync_cloud_subtitle),
                 style = MaterialTheme.typography.bodySmall,
@@ -1211,29 +1089,20 @@ private fun AiSyncTabContent(
                     Button(
                         onClick = viewModel::syncCloudNow,
                         enabled = !state.cloudSyncState.isSyncing,
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("btn_sync_now"),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_sync_now"),
                     ) {
                         Icon(imageVector = Icons.Default.CloudUpload, contentDescription = null)
                         Spacer(modifier = Modifier.width(4.dp))
                         Text(stringResource(R.string.btn_sync_now))
                     }
-                    TextButton(
-                        onClick = viewModel::signOutGoogle,
-                        modifier = Modifier.heightIn(min = 48.dp),
-                    ) {
+                    TextButton(onClick = viewModel::signOutGoogle, modifier = Modifier.heightIn(min = 48.dp)) {
                         Text(stringResource(R.string.btn_sign_out))
                     }
                 }
             } else {
                 OutlinedButton(
                     onClick = onSignInGoogle,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_google_signin"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("btn_google_signin"),
                 ) {
                     Text(stringResource(R.string.btn_google_signin))
                 }

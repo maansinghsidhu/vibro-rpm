@@ -34,6 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
 import com.northfield.vibrorpm.R
+import com.northfield.vibrorpm.data.billing.BillingPlanOffer
 import com.northfield.vibrorpm.data.billing.BillingState
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
@@ -68,82 +69,10 @@ fun PaywallModalSheet(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-
-            listOf(
-                R.string.paywall_feat_ai,
-                R.string.paywall_feat_pdf,
-                R.string.paywall_feat_fleet,
-                R.string.paywall_feat_sync,
-            ).forEach { featRes ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.CheckCircle,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                    Text(
-                        text = stringResource(featRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
-            }
-
+            PaywallFeaturesList()
             billingState.offers.forEach { offer ->
-                val titleRes = when (offer.productId) {
-                    BillingState.SKU_MONTHLY -> R.string.plan_monthly_title
-                    BillingState.SKU_YEARLY -> R.string.plan_yearly_title
-                    else -> R.string.plan_lifetime_title
-                }
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (offer.isHighlightedBestValue) {
-                            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainer
-                        },
-                    ),
-                    border = if (offer.isHighlightedBestValue) {
-                        BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
-                    } else {
-                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                    },
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(12.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(titleRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
-                            Text(
-                                text = offer.formattedPrice,
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                        }
-                        Button(
-                            onClick = { onSelectPlan(offer.productId) },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("btn_plan_${offer.productId}"),
-                        ) {
-                            Text(text = offer.formattedPrice)
-                        }
-                    }
-                }
+                PaywallPlanCard(offer = offer, onSelectPlan = onSelectPlan)
             }
-
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -163,7 +92,6 @@ fun PaywallModalSheet(
                     modifier = Modifier.testTag("switch_debug_pro_preview"),
                 )
             }
-
             if (!billingState.statusMessage.isNullOrBlank()) {
                 Text(
                     text = billingState.statusMessage,
@@ -171,29 +99,121 @@ fun PaywallModalSheet(
                     color = MaterialTheme.colorScheme.secondary,
                 )
             }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                OutlinedButton(
-                    onClick = onRestorePurchases,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_restore_purchases"),
-                ) {
-                    Text(text = stringResource(R.string.btn_restore_purchases))
-                }
-                TextButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("btn_close_paywall"),
-                ) {
-                    Text(text = stringResource(R.string.btn_close))
-                }
-            }
+            PaywallFooterActions(
+                onRestorePurchases = onRestorePurchases,
+                onDismiss = onDismiss,
+            )
             Spacer(modifier = Modifier.heightIn(min = 8.dp))
+        }
+    }
+}
+
+@Composable
+private fun PaywallFeaturesList() {
+    listOf(
+        R.string.paywall_feat_ai,
+        R.string.paywall_feat_pdf,
+        R.string.paywall_feat_fleet,
+        R.string.paywall_feat_sync,
+    ).forEach { featRes ->
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Default.CheckCircle,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Text(
+                text = stringResource(featRes),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PaywallPlanCard(
+    offer: BillingPlanOffer,
+    onSelectPlan: (String) -> Unit,
+) {
+    val titleRes = when (offer.productId) {
+        BillingState.SKU_MONTHLY -> R.string.plan_monthly_title
+        BillingState.SKU_YEARLY -> R.string.plan_yearly_title
+        else -> R.string.plan_lifetime_title
+    }
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(
+            containerColor = if (offer.isHighlightedBestValue) {
+                MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.25f)
+            } else {
+                MaterialTheme.colorScheme.surfaceContainer
+            },
+        ),
+        border = if (offer.isHighlightedBestValue) {
+            BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+        },
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(titleRes),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = offer.formattedPrice,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+            Button(
+                onClick = { onSelectPlan(offer.productId) },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("btn_plan_${offer.productId}"),
+            ) {
+                Text(text = offer.formattedPrice)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PaywallFooterActions(
+    onRestorePurchases: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        OutlinedButton(
+            onClick = onRestorePurchases,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("btn_restore_purchases"),
+        ) {
+            Text(text = stringResource(R.string.btn_restore_purchases))
+        }
+        TextButton(
+            onClick = onDismiss,
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .testTag("btn_close_paywall"),
+        ) {
+            Text(text = stringResource(R.string.btn_close))
         }
     }
 }

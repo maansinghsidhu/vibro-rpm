@@ -124,6 +124,14 @@ data class MachineBackupBundle(
     val customBearings: List<BearingGeometry> = emptyList(),
 )
 
+data class FaultCursorVisibility(
+    val showBpfo: Boolean = true,
+    val showBpfi: Boolean = true,
+    val showBsf: Boolean = false,
+    val showFtf: Boolean = false,
+    val showBpf: Boolean = true,
+)
+
 @Serializable
 data class MachineBackupItem(
     val id: String,

@@ -3,16 +3,12 @@ package com.northfield.vibrorpm.ui
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
-import android.graphics.Bitmap
-import android.graphics.ImageDecoder
 import android.net.Uri
-import android.os.Build
-import android.provider.MediaStore
-import androidx.core.content.FileProvider
 import androidx.glance.appwidget.updateAll
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.northfield.vibrorpm.MainActivity
 import com.northfield.vibrorpm.R
 import com.northfield.vibrorpm.data.ai.AiNameplateRepository
 import com.northfield.vibrorpm.data.billing.BillingRepository
@@ -32,13 +28,13 @@ import com.northfield.vibrorpm.domain.BenchSignalSimulator
 import com.northfield.vibrorpm.domain.DualSpectrumSnapshot
 import com.northfield.vibrorpm.domain.ExportFormatter
 import com.northfield.vibrorpm.domain.FaultCursorFrequencies
+import com.northfield.vibrorpm.domain.FaultCursorVisibility
 import com.northfield.vibrorpm.domain.IsoMachineClass
 import com.northfield.vibrorpm.domain.MachineBackupBundle
 import com.northfield.vibrorpm.domain.MachineBackupItem
 import com.northfield.vibrorpm.domain.NameplateAiResult
 import com.northfield.vibrorpm.domain.SignalSource
 import com.northfield.vibrorpm.sensor.DualSensorFusionEngine
-import com.northfield.vibrorpm.ui.components.FaultCursorVisibility
 import com.northfield.vibrorpm.widget.VibroRpmWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,7 +48,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.File
 import java.util.Locale
 import java.util.UUID
 
@@ -121,17 +116,17 @@ class WorkbenchViewModel @JvmOverloads constructor(
     private val savedStateHandle: SavedStateHandle = SavedStateHandle(),
 ) : AndroidViewModel(application) {
 
-    private val database = VibroRpmDatabase.getInstance(application)
-    private val dao = database.vibroDao()
+    private val dao = VibroRpmDatabase.getInstance(application).vibroDao()
     private val prefsRepo = UserPreferencesRepository(application)
     private val billingRepo = BillingRepository(application, prefsRepo)
     private val aiRepo = AiNameplateRepository(application)
     private val syncRepo = CloudSyncRepository(application, dao, prefsRepo)
     private val sensorEngine = DualSensorFusionEngine(application)
 
-    private val initialTabName = savedStateHandle.get<String>("active_tab") ?: WorkbenchTab.SPECTRUM.name
     private val activeTabFlow = MutableStateFlow(
-        runCatching { WorkbenchTab.valueOf(initialTabName) }.getOrDefault(WorkbenchTab.SPECTRUM),
+        runCatching {
+            WorkbenchTab.valueOf(savedStateHandle.get<String>("active_tab") ?: WorkbenchTab.SPECTRUM.name)
+        }.getOrDefault(WorkbenchTab.SPECTRUM),
     )
 
     private val streamConfigFlow = MutableStateFlow(
@@ -148,8 +143,8 @@ class WorkbenchViewModel @JvmOverloads constructor(
     )
 
     private val waterfallHistory = ArrayDeque<FloatArray>(16)
-    private val _transientState = MutableStateFlow(WorkbenchUiState())
-    val uiState: StateFlow<WorkbenchUiState> = _transientState.asStateFlow()
+    private val _uiState = MutableStateFlow(WorkbenchUiState())
+    val uiState: StateFlow<WorkbenchUiState> = _uiState.asStateFlow()
 
     val billingState: StateFlow<BillingState> = billingRepo.state.stateIn(
         viewModelScope,
@@ -226,10 +221,9 @@ class WorkbenchViewModel @JvmOverloads constructor(
                 val activeMachine = machines.firstOrNull { it.id == prefs.selectedMachineId }
                     ?: machines.firstOrNull()
                 val activeBearing = mappedBearings.firstOrNull { it.code == activeMachine?.bearingCode }
-                    ?: _transientState.value.activeBearing
-
+                    ?: _uiState.value.activeBearing
                 val isoClass = IsoMachineClass.entries.firstOrNull { it.code == activeMachine?.isoClassCode }
-                    ?: _transientState.value.isoClass
+                    ?: _uiState.value.isoClass
 
                 streamConfigFlow.update { cfg ->
                     cfg.copy(
@@ -241,7 +235,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
                     )
                 }
 
-                _transientState.update { state ->
+                _uiState.update { state ->
                     state.copy(
                         machines = machines,
                         activeMachineId = activeMachine?.id ?: prefs.selectedMachineId,
@@ -266,21 +260,13 @@ class WorkbenchViewModel @JvmOverloads constructor(
         }
 
         viewModelScope.launch {
-            billingRepo.state.collect { billing ->
-                _transientState.update { it.copy(billingState = billing) }
-            }
+            billingRepo.state.collect { billing -> _uiState.update { it.copy(billingState = billing) } }
         }
-
         viewModelScope.launch {
-            syncRepo.state.collect { sync ->
-                _transientState.update { it.copy(cloudSyncState = sync) }
-            }
+            syncRepo.state.collect { sync -> _uiState.update { it.copy(cloudSyncState = sync) } }
         }
-
         viewModelScope.launch {
-            activeTabFlow.collect { tab ->
-                _transientState.update { it.copy(activeTab = tab) }
-            }
+            activeTabFlow.collect { tab -> _uiState.update { it.copy(activeTab = tab) } }
         }
     }
 
@@ -311,7 +297,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
                     while (waterfallHistory.size > 14) {
                         waterfallHistory.removeLast()
                     }
-                    _transientState.update {
+                    _uiState.update {
                         it.copy(
                             snapshot = snap,
                             waterfallHistory = waterfallHistory.toList(),
@@ -349,7 +335,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
             SignalSource.BENCH_SIMULATOR
         }
         streamConfigFlow.update { it.copy(signalSource = next) }
-        _transientState.update { it.copy(signalSource = next) }
+        _uiState.update { it.copy(signalSource = next) }
     }
 
     fun hasMicrophonePermission(): Boolean = sensorEngine.hasMicrophonePermission()
@@ -357,18 +343,10 @@ class WorkbenchViewModel @JvmOverloads constructor(
     fun selectScenario(scenario: BenchFaultScenario) {
         val rpm = scenario.defaultRpm
         streamConfigFlow.update {
-            it.copy(
-                signalSource = SignalSource.BENCH_SIMULATOR,
-                scenario = scenario,
-                manualRpm = rpm,
-            )
+            it.copy(signalSource = SignalSource.BENCH_SIMULATOR, scenario = scenario, manualRpm = rpm)
         }
-        _transientState.update {
-            it.copy(
-                signalSource = SignalSource.BENCH_SIMULATOR,
-                scenario = scenario,
-                manualRpm = rpm,
-            )
+        _uiState.update {
+            it.copy(signalSource = SignalSource.BENCH_SIMULATOR, scenario = scenario, manualRpm = rpm)
         }
         if (streamConfigFlow.value.isRpmLocked) {
             viewModelScope.launch { prefsRepo.setRpmLock(true, rpm) }
@@ -377,23 +355,16 @@ class WorkbenchViewModel @JvmOverloads constructor(
 
     fun selectAxisMode(axis: AxisMode) {
         streamConfigFlow.update { it.copy(axisMode = axis) }
-        _transientState.update { it.copy(axisMode = axis) }
+        _uiState.update { it.copy(axisMode = axis) }
     }
 
     fun selectIsoClass(isoClass: IsoMachineClass) {
         streamConfigFlow.update { it.copy(isoClass = isoClass) }
-        _transientState.update { it.copy(isoClass = isoClass) }
-        val activeMachine = _transientState.value.machines.firstOrNull {
-            it.id == _transientState.value.activeMachineId
-        }
+        _uiState.update { it.copy(isoClass = isoClass) }
+        val activeMachine = _uiState.value.machines.firstOrNull { it.id == _uiState.value.activeMachineId }
         if (activeMachine != null) {
             viewModelScope.launch(Dispatchers.IO) {
-                dao.upsertMachine(
-                    activeMachine.copy(
-                        isoClassCode = isoClass.code,
-                        updatedAtMillis = System.currentTimeMillis(),
-                    ),
-                )
+                dao.upsertMachine(activeMachine.copy(isoClassCode = isoClass.code, updatedAtMillis = System.currentTimeMillis()))
             }
         }
     }
@@ -401,69 +372,51 @@ class WorkbenchViewModel @JvmOverloads constructor(
     fun updateManualRpm(rpm: Double, lock: Boolean = true) {
         val clamped = rpm.coerceIn(300.0, 6000.0)
         streamConfigFlow.update { it.copy(manualRpm = clamped, isRpmLocked = lock) }
-        _transientState.update { state ->
+        _uiState.update { state ->
             state.copy(
                 manualRpm = clamped,
                 isRpmLocked = lock,
-                cursors = BearingKinematics.calculateFaultFrequencies(
-                    rpm = clamped,
-                    bearing = state.activeBearing,
-                    bladeCount = state.bladeCount,
-                ),
+                cursors = BearingKinematics.calculateFaultFrequencies(clamped, state.activeBearing, state.bladeCount),
             )
         }
         viewModelScope.launch { prefsRepo.setRpmLock(lock, clamped) }
     }
 
     fun toggleRpmLock() {
-        val current = _transientState.value
+        val current = _uiState.value
         val nextLocked = !current.isRpmLocked
         val rpm = if (nextLocked) current.cursors.rpm else current.snapshot.detectedRpm
         updateManualRpm(rpm, lock = nextLocked)
     }
 
     fun snapToAutoCepstrum() {
-        val detected = _transientState.value.snapshot.detectedRpm
-        updateManualRpm(detected, lock = false)
+        updateManualRpm(_uiState.value.snapshot.detectedRpm, lock = false)
     }
 
     fun toggleCursor(
-        bpfo: Boolean = _transientState.value.cursorVisibility.showBpfo,
-        bpfi: Boolean = _transientState.value.cursorVisibility.showBpfi,
-        bsf: Boolean = _transientState.value.cursorVisibility.showBsf,
-        ftf: Boolean = _transientState.value.cursorVisibility.showFtf,
-        bpf: Boolean = _transientState.value.cursorVisibility.showBpf,
+        bpfo: Boolean = _uiState.value.cursorVisibility.showBpfo,
+        bpfi: Boolean = _uiState.value.cursorVisibility.showBpfi,
+        bsf: Boolean = _uiState.value.cursorVisibility.showBsf,
+        ftf: Boolean = _uiState.value.cursorVisibility.showFtf,
+        bpf: Boolean = _uiState.value.cursorVisibility.showBpf,
     ) {
         val next = FaultCursorVisibility(bpfo, bpfi, bsf, ftf, bpf)
-        _transientState.update { it.copy(cursorVisibility = next) }
-        viewModelScope.launch {
-            prefsRepo.setCursorVisibility(bpfo, bpfi, bsf, ftf, bpf)
-        }
+        _uiState.update { it.copy(cursorVisibility = next) }
+        viewModelScope.launch { prefsRepo.setCursorVisibility(bpfo, bpfi, bsf, ftf, bpf) }
     }
 
     fun selectBearing(bearing: BearingGeometry) {
         streamConfigFlow.update { it.copy(bearing = bearing) }
-        _transientState.update { state ->
+        _uiState.update { state ->
             state.copy(
                 activeBearing = bearing,
-                cursors = BearingKinematics.calculateFaultFrequencies(
-                    rpm = state.cursors.rpm,
-                    bearing = bearing,
-                    bladeCount = state.bladeCount,
-                ),
+                cursors = BearingKinematics.calculateFaultFrequencies(state.cursors.rpm, bearing, state.bladeCount),
             )
         }
-        val activeMachine = _transientState.value.machines.firstOrNull {
-            it.id == _transientState.value.activeMachineId
-        }
+        val activeMachine = _uiState.value.machines.firstOrNull { it.id == _uiState.value.activeMachineId }
         if (activeMachine != null) {
             viewModelScope.launch(Dispatchers.IO) {
-                dao.upsertMachine(
-                    activeMachine.copy(
-                        bearingCode = bearing.code,
-                        updatedAtMillis = System.currentTimeMillis(),
-                    ),
-                )
+                dao.upsertMachine(activeMachine.copy(bearingCode = bearing.code, updatedAtMillis = System.currentTimeMillis()))
             }
         }
     }
@@ -471,27 +424,16 @@ class WorkbenchViewModel @JvmOverloads constructor(
     fun updateBladeCount(blades: Int) {
         val safeBlades = blades.coerceIn(2, 24)
         streamConfigFlow.update { it.copy(bladeCount = safeBlades) }
-        _transientState.update { state ->
+        _uiState.update { state ->
             state.copy(
                 bladeCount = safeBlades,
-                cursors = BearingKinematics.calculateFaultFrequencies(
-                    rpm = state.cursors.rpm,
-                    bearing = state.activeBearing,
-                    bladeCount = safeBlades,
-                ),
+                cursors = BearingKinematics.calculateFaultFrequencies(state.cursors.rpm, state.activeBearing, safeBlades),
             )
         }
-        val activeMachine = _transientState.value.machines.firstOrNull {
-            it.id == _transientState.value.activeMachineId
-        }
+        val activeMachine = _uiState.value.machines.firstOrNull { it.id == _uiState.value.activeMachineId }
         if (activeMachine != null) {
             viewModelScope.launch(Dispatchers.IO) {
-                dao.upsertMachine(
-                    activeMachine.copy(
-                        bladeCount = safeBlades,
-                        updatedAtMillis = System.currentTimeMillis(),
-                    ),
-                )
+                dao.upsertMachine(activeMachine.copy(bladeCount = safeBlades, updatedAtMillis = System.currentTimeMillis()))
             }
         }
     }
@@ -503,14 +445,13 @@ class WorkbenchViewModel @JvmOverloads constructor(
         pitchDiaMm: Double,
         contactAngleDeg: Double,
     ) {
-        if (!billingState.value.isPro && _transientState.value.bearingPresets.count { it.isCustom } >= 1) {
+        if (!billingState.value.isPro && _uiState.value.bearingPresets.count { it.isCustom } >= 1) {
             setShowPaywall(true)
             showMessage(getApplication<Application>().getString(R.string.msg_pro_required))
             return
         }
-        val cleanCode = code.trim().ifBlank { "CUSTOM-${ballCount}B" }
         val geom = BearingGeometry(
-            code = cleanCode,
+            code = code.trim().ifBlank { "CUSTOM-${ballCount}B" },
             manufacturer = "Custom",
             ballCount = ballCount.coerceIn(4, 32),
             ballDiameterMm = ballDiaMm.coerceIn(2.0, 50.0),
@@ -536,7 +477,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
     }
 
     fun captureSnapshot() {
-        val state = _transientState.value
+        val state = _uiState.value
         val activeMachine = state.machines.firstOrNull { it.id == state.activeMachineId }
         val machineId = activeMachine?.id ?: "default-hvac-fan"
         val machineName = activeMachine?.name ?: "AHU-01 Supply Fan"
@@ -571,21 +512,17 @@ class WorkbenchViewModel @JvmOverloads constructor(
     }
 
     fun deleteInspection(id: String) {
-        viewModelScope.launch(Dispatchers.IO) {
-            dao.deleteInspectionById(id)
-        }
+        viewModelScope.launch(Dispatchers.IO) { dao.deleteInspectionById(id) }
     }
 
     fun selectMachine(machine: MachineProfileEntity) {
-        viewModelScope.launch {
-            prefsRepo.setSelectedMachineId(machine.id)
-        }
+        viewModelScope.launch { prefsRepo.setSelectedMachineId(machine.id) }
     }
 
     fun addMachine(name: String, assetTag: String, nominalRpm: Double) {
-        val state = _transientState.value
+        val state = _uiState.value
         if (!billingState.value.isPro && state.machines.size >= 1) {
-            _transientState.update { it.copy(showAddMachineDialog = false, showPaywall = true) }
+            _uiState.update { it.copy(showAddMachineDialog = false, showPaywall = true) }
             showMessage(getApplication<Application>().getString(R.string.msg_pro_required))
             return
         }
@@ -605,22 +542,19 @@ class WorkbenchViewModel @JvmOverloads constructor(
             dao.upsertMachine(entity)
             prefsRepo.setSelectedMachineId(id)
         }
-        _transientState.update { it.copy(showAddMachineDialog = false) }
+        _uiState.update { it.copy(showAddMachineDialog = false) }
     }
 
     fun deleteMachine(id: String) {
-        if (_transientState.value.machines.size <= 1) return
+        if (_uiState.value.machines.size <= 1) return
         viewModelScope.launch(Dispatchers.IO) {
             dao.deleteMachineById(id)
-            val remaining = dao.getAllMachines().firstOrNull()
-            if (remaining != null) {
-                prefsRepo.setSelectedMachineId(remaining.id)
-            }
+            dao.getAllMachines().firstOrNull()?.let { prefsRepo.setSelectedMachineId(it.id) }
         }
     }
 
     fun exportCsvAndShare(onShareIntent: (Intent) -> Unit) {
-        val state = _transientState.value
+        val state = _uiState.value
         val activeMachine = state.machines.firstOrNull { it.id == state.activeMachineId }
         val csv = ExportFormatter.buildSpectrumCsv(
             machineName = activeMachine?.name ?: "AHU-01 Supply Fan",
@@ -629,12 +563,12 @@ class WorkbenchViewModel @JvmOverloads constructor(
             snapshot = state.snapshot,
             cursors = state.cursors,
         )
-        _transientState.update { it.copy(lastExportPreview = csv) }
-        shareTextFile("vibrorpm_spectrum.csv", "text/csv", csv, onShareIntent)
+        _uiState.update { it.copy(lastExportPreview = csv) }
+        shareAsync("vibrorpm_spectrum.csv", "text/csv", csv, onShareIntent)
     }
 
     fun exportPlainTextAndShare(onShareIntent: (Intent) -> Unit) {
-        val state = _transientState.value
+        val state = _uiState.value
         val activeMachine = state.machines.firstOrNull { it.id == state.activeMachineId }
         val summary = ExportFormatter.buildPlainTextSummary(
             machineName = activeMachine?.name ?: "AHU-01 Supply Fan",
@@ -644,8 +578,8 @@ class WorkbenchViewModel @JvmOverloads constructor(
             snapshot = state.snapshot,
             cursors = state.cursors,
         )
-        _transientState.update { it.copy(lastExportPreview = summary) }
-        shareTextFile("vibrorpm_readout.txt", "text/plain", summary, onShareIntent)
+        _uiState.update { it.copy(lastExportPreview = summary) }
+        shareAsync("vibrorpm_readout.txt", "text/plain", summary, onShareIntent)
     }
 
     fun exportPdfCertificate(onShareIntent: (Intent) -> Unit) {
@@ -654,110 +588,57 @@ class WorkbenchViewModel @JvmOverloads constructor(
             showMessage(getApplication<Application>().getString(R.string.msg_pro_required))
             return
         }
-        val state = _transientState.value
+        val state = _uiState.value
         val activeMachine = state.machines.firstOrNull { it.id == state.activeMachineId }
         viewModelScope.launch(Dispatchers.IO) {
-            val dir = File(getApplication<Application>().cacheDir, "exports").apply { mkdirs() }
-            val outFile = File(dir, "vibrorpm_certificate_${System.currentTimeMillis()}.pdf")
-            outFile.outputStream().use { stream ->
-                ExportFormatter.writeInspectionPdf(
-                    outputStream = stream,
-                    machineName = activeMachine?.name ?: "AHU-01 Supply Fan",
-                    assetTag = activeMachine?.assetTag ?: "AHU-01",
-                    bearingCode = state.activeBearing.code,
-                    isoClass = state.isoClass,
-                    snapshot = state.snapshot,
-                    cursors = state.cursors,
-                    aiSummary = state.aiResult?.triageSummary,
-                )
-            }
-            val uri = FileProvider.getUriForFile(
-                getApplication(),
-                "${getApplication<Application>().packageName}.fileprovider",
-                outFile,
+            val intent = WorkbenchExportHelper.writePdfAndCreateShareIntent(
+                app = getApplication(),
+                machineName = activeMachine?.name ?: "AHU-01 Supply Fan",
+                assetTag = activeMachine?.assetTag ?: "AHU-01",
+                bearing = state.activeBearing,
+                isoClass = state.isoClass,
+                snapshot = state.snapshot,
+                cursors = state.cursors,
+                aiSummary = state.aiResult?.triageSummary,
             )
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = "application/pdf"
-                putExtra(Intent.EXTRA_STREAM, uri)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            withContext(Dispatchers.Main) {
-                onShareIntent(Intent.createChooser(intent, "VibroRpm PDF"))
-            }
+            withContext(Dispatchers.Main) { onShareIntent(intent) }
         }
         showMessage(getApplication<Application>().getString(R.string.msg_export_ready))
     }
 
     fun exportFleetJson(onShareIntent: (Intent) -> Unit) {
-        val state = _transientState.value
+        val state = _uiState.value
         val bundle = MachineBackupBundle(
             exportedAtMillis = System.currentTimeMillis(),
             machines = state.machines.map {
-                MachineBackupItem(
-                    id = it.id,
-                    name = it.name,
-                    assetTag = it.assetTag,
-                    isoClassCode = it.isoClassCode,
-                    nominalRpm = it.nominalRpm,
-                    bladeCount = it.bladeCount,
-                    bearingCode = it.bearingCode,
-                    notes = it.notes,
-                )
+                MachineBackupItem(it.id, it.name, it.assetTag, it.isoClassCode, it.nominalRpm, it.bladeCount, it.bearingCode, it.notes)
             },
             customBearings = state.bearingPresets.filter { it.isCustom },
         )
-        val json = ExportFormatter.encodeBackupBundle(bundle)
-        shareTextFile("vibrorpm_fleet_backup.json", "application/json", json, onShareIntent)
+        shareAsync("vibrorpm_fleet_backup.json", "application/json", ExportFormatter.encodeBackupBundle(bundle), onShareIntent)
     }
 
     fun importFleetJson(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
             val bytes = runCatching {
-                getApplication<Application>().contentResolver.openInputStream(uri)?.use { stream ->
-                    stream.readBytes()
-                }
-            }.getOrNull()
-            if (bytes == null) {
-                showMessage("Unable to read selected JSON file.")
-                return@launch
-            }
+                getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull() ?: return@launch showMessage("Unable to read selected JSON file.")
             ExportFormatter.decodeBackupBundle(bytes)
                 .onSuccess { bundle ->
                     val now = System.currentTimeMillis()
                     dao.upsertBearingPresets(
                         bundle.customBearings.map {
-                            BearingPresetEntity(
-                                code = it.code,
-                                manufacturer = it.manufacturer,
-                                ballCount = it.ballCount,
-                                ballDiameterMm = it.ballDiameterMm,
-                                pitchDiameterMm = it.pitchDiameterMm,
-                                contactAngleDeg = it.contactAngleDeg,
-                                isCustom = true,
-                                updatedAtMillis = now,
-                            )
+                            BearingPresetEntity(it.code, it.manufacturer, it.ballCount, it.ballDiameterMm, it.pitchDiameterMm, it.contactAngleDeg, true, now)
                         },
                     )
                     dao.upsertMachines(
                         bundle.machines.map {
-                            MachineProfileEntity(
-                                id = it.id,
-                                name = it.name,
-                                assetTag = it.assetTag,
-                                isoClassCode = it.isoClassCode,
-                                nominalRpm = it.nominalRpm,
-                                bladeCount = it.bladeCount,
-                                bearingCode = it.bearingCode,
-                                notes = it.notes,
-                                updatedAtMillis = now,
-                            )
+                            MachineProfileEntity(it.id, it.name, it.assetTag, it.isoClassCode, it.nominalRpm, it.bladeCount, it.bearingCode, it.notes, now)
                         },
                     )
                     showMessage("Imported ${bundle.machines.size} machines.")
                 }
-                .onFailure { err ->
-                    showMessage(err.message ?: "Invalid backup JSON.")
-                }
+                .onFailure { showMessage(it.message ?: "Invalid backup JSON.") }
         }
     }
 
@@ -767,24 +648,14 @@ class WorkbenchViewModel @JvmOverloads constructor(
             showMessage(getApplication<Application>().getString(R.string.msg_pro_required))
             return
         }
-        val state = _transientState.value
+        val state = _uiState.value
         viewModelScope.launch {
-            _transientState.update { it.copy(isAiRunning = true) }
+            _uiState.update { it.copy(isAiRunning = true) }
             val bitmap = withContext(Dispatchers.IO) {
-                imageUri?.let { decodeBitmapBounded(it) }
+                imageUri?.let { WorkbenchExportHelper.decodeBitmapBounded(getApplication(), it) }
             }
-            val result = aiRepo.analyzeNameplateAndSpectrum(
-                bitmap = bitmap,
-                snapshot = state.snapshot,
-                cursors = state.cursors,
-                currentBearing = state.activeBearing,
-            )
-            _transientState.update {
-                it.copy(
-                    isAiRunning = false,
-                    aiResult = result,
-                )
-            }
+            val result = aiRepo.analyzeNameplateAndSpectrum(bitmap, state.snapshot, state.cursors, state.activeBearing)
+            _uiState.update { it.copy(isAiRunning = false, aiResult = result) }
             selectBearing(result.bearingGeometry)
             updateManualRpm(result.ratedRpm, lock = true)
         }
@@ -798,9 +669,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
         }
     }
 
-    fun signOutGoogle() {
-        syncRepo.signOut()
-    }
+    fun signOutGoogle() = syncRepo.signOut()
 
     fun syncCloudNow() {
         if (!billingState.value.isPro) {
@@ -810,96 +679,35 @@ class WorkbenchViewModel @JvmOverloads constructor(
         }
         viewModelScope.launch {
             syncRepo.syncNow()
-                .onSuccess { count -> showMessage("Synced $count records.") }
-                .onFailure { err -> showMessage(err.message ?: "Sync failed.") }
+                .onSuccess { showMessage("Synced $it records.") }
+                .onFailure { showMessage(it.message ?: "Sync failed.") }
         }
     }
 
-    fun launchBillingPlan(activity: Activity, productId: String) {
-        billingRepo.launchPurchaseFlow(activity, productId)
-    }
-
-    fun restorePurchases() {
-        billingRepo.restorePurchases()
-    }
-
-    fun setDebugProPreview(enabled: Boolean) {
-        billingRepo.setDebugProPreview(enabled)
-    }
-
+    fun launchBillingPlan(activity: Activity, productId: String) = billingRepo.launchPurchaseFlow(activity, productId)
+    fun restorePurchases() = billingRepo.restorePurchases()
+    fun setDebugProPreview(enabled: Boolean) = billingRepo.setDebugProPreview(enabled)
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { prefsRepo.setDynamicColor(enabled) }
     }
-
-    fun setShowPaywall(visible: Boolean) {
-        _transientState.update { it.copy(showPaywall = visible) }
-    }
-
-    fun setShowSettings(visible: Boolean) {
-        _transientState.update { it.copy(showSettings = visible) }
-    }
-
-    fun setShowAddMachineDialog(visible: Boolean) {
-        _transientState.update { it.copy(showAddMachineDialog = visible) }
-    }
+    fun setShowPaywall(visible: Boolean) = _uiState.update { it.copy(showPaywall = visible) }
+    fun setShowSettings(visible: Boolean) = _uiState.update { it.copy(showSettings = visible) }
+    fun setShowAddMachineDialog(visible: Boolean) = _uiState.update { it.copy(showAddMachineDialog = visible) }
 
     fun clearMessage() {
-        _transientState.update { it.copy(snackbarMessage = null) }
+        _uiState.update { it.copy(snackbarMessage = null) }
         billingRepo.clearStatusMessage()
     }
 
-    private fun showMessage(msg: String) {
-        _transientState.update { it.copy(snackbarMessage = msg) }
-    }
+    private fun showMessage(msg: String) = _uiState.update { it.copy(snackbarMessage = msg) }
 
-    private fun shareTextFile(
-        fileName: String,
-        mimeType: String,
-        content: String,
-        onShareIntent: (Intent) -> Unit,
-    ) {
+    private fun shareAsync(fileName: String, mimeType: String, content: String, onShareIntent: (Intent) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
-            val dir = File(getApplication<Application>().cacheDir, "exports").apply { mkdirs() }
-            val outFile = File(dir, fileName)
-            outFile.writeText(content)
-            val uri = FileProvider.getUriForFile(
-                getApplication(),
-                "${getApplication<Application>().packageName}.fileprovider",
-                outFile,
-            )
-            val intent = Intent(Intent.ACTION_SEND).apply {
-                type = mimeType
-                putExtra(Intent.EXTRA_STREAM, uri)
-                putExtra(Intent.EXTRA_TEXT, content.take(400))
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            }
-            withContext(Dispatchers.Main) {
-                onShareIntent(Intent.createChooser(intent, fileName))
-            }
+            val intent = WorkbenchExportHelper.writeAndCreateShareIntent(getApplication(), fileName, mimeType, content)
+            withContext(Dispatchers.Main) { onShareIntent(intent) }
         }
         showMessage(getApplication<Application>().getString(R.string.msg_export_ready))
     }
 
-    private fun decodeBitmapBounded(uri: Uri): Bitmap? {
-        return runCatching {
-            val resolver = getApplication<Application>().contentResolver
-            val decoded = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                val src = ImageDecoder.createSource(resolver, uri)
-                ImageDecoder.decodeBitmap(src) { decoder, info, _ ->
-                    val maxDim = maxOf(info.size.width, info.size.height)
-                    if (maxDim > 1024) {
-                        decoder.setTargetSampleSize((maxDim / 1024).coerceAtLeast(2))
-                    }
-                }
-            } else {
-                @Suppress("DEPRECATION")
-                MediaStore.Images.Media.getBitmap(resolver, uri)
-            }
-            decoded.copy(Bitmap.Config.ARGB_8888, false)
-        }.getOrNull()
-    }
-
-    fun formatDouble(value: Double, decimals: Int = 2): String {
-        return String.format(Locale.US, "%.${decimals}f", value)
-    }
+    fun formatDouble(value: Double, decimals: Int = 2): String = String.format(Locale.US, "%.${decimals}f", value)
 }

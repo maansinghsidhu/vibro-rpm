@@ -5,6 +5,9 @@ complexity:
   CyclomaticComplexMethod:
     active: true
     threshold: 28
+  LargeClass:
+    active: true
+    threshold: 650
   LongMethod:
     active: true
     threshold: 140

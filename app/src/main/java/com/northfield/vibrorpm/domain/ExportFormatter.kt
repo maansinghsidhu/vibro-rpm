@@ -24,15 +24,15 @@ object ExportFormatter {
         encodeDefaults = true
     }
 
+    private val formulaTriggerChars = setOf('=', '+', '-', '@', '\t', '\r')
+
     /**
      * Prevents spreadsheet formula injection (CWE-1236) and wraps RFC-4180 CSV fields cleanly.
      */
     fun sanitizeCsvCell(raw: String): String {
-        val trimmedStart = raw.trimStart()
-        val first = trimmedStart.firstOrNull()
-        val safe = if (first == '=' || first == '+' || first == '-' || first == '@' ||
-            raw.startsWith("\t") || raw.startsWith("\r")
-        ) {
+        val firstTrimmed = raw.trimStart().firstOrNull()
+        val firstRaw = raw.firstOrNull()
+        val safe = if (firstTrimmed in formulaTriggerChars || firstRaw in formulaTriggerChars) {
             "'$raw"
         } else {
             raw
