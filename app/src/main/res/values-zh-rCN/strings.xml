@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">轴承 FFT 及转速 1X 分析器</string>
+    <string name="tile_quick_check_label">VibroRpm 检查</string>
+    <string name="widget_name">VibroRpm 遥测</string>
+    <string name="widget_description">最新 ISO 10816 速度 RMS 及 1X 轴转速遥测</string>
+    <string name="widget_empty_title">暂无 FFT 快照</string>
+    <string name="widget_open_workbench">打开工作台</string>
+    <string name="shortcut_quick_check_short">快速检查</string>
+    <string name="shortcut_quick_check_long">10秒现场 FFT 快速检查</string>
+    <string name="shortcut_bearings_short">轴承</string>
+    <string name="shortcut_bearings_long">轴承故障计算器</string>
+
+    <string name="tab_spectrum">频谱与转速</string>
+    <string name="tab_bearings">轴承与 BPF</string>
+    <string name="tab_assets">设备与历史</string>
+    <string name="tab_ai_sync">AI 与同步</string>
+
+    <string name="source_bench_sim">台架模拟</string>
+    <string name="source_live_fusion">实时双路融合</string>
+    <string name="btn_settings">设置</string>
+    <string name="btn_pro_badge">PRO</string>
+    <string name="btn_upgrade_pro">升级 Pro 版</string>
+    <string name="btn_lock_rpm">锁定 1X 转速</string>
+    <string name="btn_unlock_rpm">解锁自动</string>
+    <string name="btn_auto_cepstrum">自动倒谱</string>
+    <string name="btn_capture_snapshot">捕获快照</string>
+    <string name="btn_export_csv">导出 CSV</string>
+    <string name="btn_export_txt">导出报告</string>
+    <string name="btn_export_pdf">PDF 证书</string>
+    <string name="btn_grant_mic">启用麦克风融合</string>
+
+    <string name="label_iso_severity">ISO 10816 速度 RMS</string>
+    <string name="label_iso_class">ISO 等级</string>
+    <string name="label_shaft_rpm">轴 1X 转速</string>
+    <string name="label_peak_accel">峰值加速度</string>
+    <string name="label_envelope_g">轴承包络</string>
+    <string name="label_cepstrum_conf">倒谱锁定</string>
+    <string name="label_axis_mode">加速度轴</string>
+    <string name="label_bench_scenario">台架故障配置文件</string>
+    <string name="label_canvas_accel_band">三轴速度 FFT (mm/s · 0–400 Hz)</string>
+    <string name="label_canvas_acoustic_band">声学麦克风 FFT (dBFS · 0–2 kHz)</string>
+    <string name="label_drag_rpm_hint">水平拖动 1X 谐波梳齿以对齐轴谐波</string>
+
+    <string name="zone_a_good">A区 · 良好</string>
+    <string name="zone_b_satisfactory">B区 · 满意</string>
+    <string name="zone_c_unsatisfactory">C区 · 不满意</string>
+    <string name="zone_d_unacceptable">D区 · 不可接受</string>
+
+    <string name="scenario_healthy">平衡健康</string>
+    <string name="scenario_imbalance">1X 转子不平衡</string>
+    <string name="scenario_misalignment">2X 对中不良</string>
+    <string name="scenario_bpfo">外圈 BPFO</string>
+    <string name="scenario_bpfi">内圈 BPFI</string>
+    <string name="scenario_fan_bpf">HVAC 叶片通过频率</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">轴承预设</string>
+    <string name="bearing_balls_label">滚动体数量 (N)</string>
+    <string name="bearing_ball_dia_label">滚珠直径 d (mm)</string>
+    <string name="bearing_pitch_dia_label">节圆直径 D (mm)</string>
+    <string name="bearing_angle_label">接触角 (°)</string>
+    <string name="bearing_fan_blades_label">风扇叶片数</string>
+    <string name="btn_save_custom_bearing">保存自定义轴承</string>
+    <string name="label_fault_cursors_table">运动学故障频率</string>
+    <string name="label_dominant_peaks">主导频谱峰值</string>
+
+    <string name="assets_active_machine">当前活动设备档案</string>
+    <string name="btn_add_machine">添加设备</string>
+    <string name="btn_import_json">导入设备群 JSON</string>
+    <string name="btn_export_json">导出设备群 JSON</string>
+    <string name="label_inspection_history">已保存的 FFT 快照</string>
+    <string name="empty_inspections_title">尚无捕获的快照</string>
+    <string name="empty_inspections_body">点击“捕获快照”以记录 ISO 严重等级和频谱峰值。</string>
+
+    <string name="ai_nameplate_title">AI 铭牌与故障分诊</string>
+    <string name="ai_nameplate_subtitle">使用 Gemini 2.5 Flash 扫描电机铭牌照片以提取极数、转速及轴承几何参数。</string>
+    <string name="btn_pick_nameplate">扫描铭牌照片</string>
+    <string name="btn_run_ai_triage">运行频谱分诊</string>
+    <string name="sync_cloud_title">Pro 设备群云同步</string>
+    <string name="sync_cloud_subtitle">可选 Google 登录，将设备档案与巡检记录备份至私有云。</string>
+    <string name="btn_google_signin">使用 Google 登录</string>
+    <string name="btn_sync_now">立即同步</string>
+    <string name="btn_sign_out">退出登录</string>
+
+    <string name="paywall_title">解锁 VibroRpm Pro</string>
+    <string name="paywall_subtitle">专为可靠性工程师、HVAC 技术人员及旋转机械团队打造。</string>
+    <string name="paywall_feat_ai">Gemini 2.5 Flash 电机铭牌扫描仪与故障分诊</string>
+    <string name="paywall_feat_pdf">客户专属品牌 PDF 振动与轴承证书</string>
+    <string name="paywall_feat_fleet">无限设备群与自定义轴承预设</string>
+    <string name="paywall_feat_sync">多设备租户云端备份与同步</string>
+    <string name="plan_monthly_title">Pro 月付版</string>
+    <string name="plan_yearly_title">Pro 年付版 · 超值推荐</string>
+    <string name="plan_lifetime_title">Pro 终身买断</string>
+    <string name="btn_restore_purchases">恢复购买</string>
+    <string name="btn_close">关闭</string>
+    <string name="label_debug_pro_preview">调试 / 离线 Pro 预览</string>
+
+    <string name="settings_title">工作台设置</string>
+    <string name="settings_dynamic_color">Material You 动态色彩</string>
+    <string name="settings_pro_tier">Pro 权益预览</string>
+    <string name="settings_privacy_note" formatted="false">核心 FFT 与轴承分析 100% 离线运行。麦克风和云同步严格按需启用。</string>
+
+    <string name="dialog_add_machine_title">新建设备档案</string>
+    <string name="field_machine_name">设备名称</string>
+    <string name="field_asset_tag">资产标签</string>
+    <string name="field_nominal_rpm">额定转速</string>
+    <string name="btn_save">保存</string>
+    <string name="btn_cancel">取消</string>
+    <string name="btn_delete">删除</string>
+
+    <string name="msg_snapshot_saved">快照已保存至本地巡检日志。</string>
+    <string name="msg_pro_required">VibroRpm Pro 可用功能 — 点击 PRO 解锁或预览。</string>
+    <string name="msg_export_ready">导出文件已生成，随时可分享。</string>
+</resources>

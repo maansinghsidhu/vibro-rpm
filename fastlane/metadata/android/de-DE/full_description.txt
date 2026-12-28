@@ -1,0 +1,15 @@
+VibroRpm verwandelt Ihr Android-Gerät in eine dreiaxiale FFT-Schwingungs-, Wellen-Drehzahl- und Lagerschadens-Werkbank für Instandhaltungstechniker, HVAC-Spezialisten und Maschinenbauingenieure.
+
+WICHTIGE KOSTENLOSE FUNKTIONEN (100% OFFLINE · KEINE WERBUNG · KEIN LOGIN ERFORDERLICH)
+• Dreifach-Beschleunigungsmesser + akustische Mikrofon-FFT-Wasserfall: Ansicht von Echtzeit-Geschwindigkeits-RMS-Spektren (mm/s, 10–400 Hz), thermischem Wasserfallverlauf und akustischen dBFS-Spektren nebeneinander.
+• Ziehbarer 1X-Wellen-RPM-Harmonischenkamm: Automatische Erkennung der synchronen Wellendrehzahl über Echtrepstrum-Schätzung oder ziehen Sie den 1X–5X-Harmonischenkamm direkt über das Spektrum mit rastenden Markierungen.
+• Kinematische Lagerschadens-Rechner: Sofortige BPFO-, BPFI-, BSF-, FTF- und HVAC-Schaufeldurchgangsfrequenz (BPF)-Cursorüberlagerungen mit integrierten SKF-, NSK-, FAG- und Timken-Lägervoreinstellungen.
+• ISO 10816 / 20816 RMS-Geschwindigkeits-Schweregradmesser: Farbcodierte Zone A/B/C/D-Bewertung über Maschinenklassen I–IV.
+• Saubere Feldexporte: Speichern Sie lokale Inspektionsschnappschüsse und teilen Sie CSV-Spitzentabellen oder Textberichte.
+• Native Android Schnellcheck-Kachel &amp; Startbildschirm-Widget: Starten Sie eine 10-Sekunden-Feldvibrationsaufnahme direkt aus den Schnelleinstellungen oder überwachen Sie Ihre letzte Anlage auf dem Startbildschirm.
+
+VIBRORPM PRO-UPGRADE
+• KI-Typenschild-Scanner &amp; Fehlerdiagnose (Gemini 2.5 Flash): Wählen Sie ein Motortypenschildfoto aus, um Pole, Nenndrehzahl und Lagergeometrie zu extrahieren.
+• Professionelle PDF-Diagnosezertifikate: Exportieren Sie kundenfertige PDF-Schwingungsberichte mit eingebetteten Spektraldiagrammen.
+• Unbegrenzte Maschinenflotte &amp; benutzerdefinierte Lager: Verwalten Sie mehrere Anlagen und kundenspezifische Lagergeometrien.
+• Opeonale Cloud-Synchronisierung: Melden Sie sich mit Google an, um Maschinenprofile und FFT-Inspektionen geräteübergreifend zu sichern.

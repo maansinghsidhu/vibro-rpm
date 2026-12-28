@@ -1,0 +1,7 @@
+Version initiale 1.0.0 de VibroRpm :
+- Établi cascade FFT triaxial et micro acoustique double panneau
+- Peigne d'harmoniques RPM 1X–5X et verrouillage cepstrum automatique
+- Curseurs de défaut BPFO, BPFI, BSF, FTF et BPF
+- Seuils de sévérité ISO 10816, journal d'inspection et exports CSV/PDF
+- Tuile de vérification rapide et widget d'accueil Glance
+- OCR plaque moteur IA Pro, parc illimité et synchronisation cloud

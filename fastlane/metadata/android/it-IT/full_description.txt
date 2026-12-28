@@ -1,0 +1,15 @@
+VibroRpm trasforma il tuo dispositivo Android in un banco di lavoro professionale per analisi delle vibrazioni FFT, RPM dell'albero e frequenze di guasto dei cuscinetti, progettato per tecnici di affidabilità, specialisti HVAC e ingegneri di macchinari rotanti.
+
+CARATTERISTICHE PRINCIPALI GRATUITE (100% OFFLINE · ZERO ANNUNCI · NESSUN LOGIN)
+• Cascata FFT Triassiale + Microfono Acustico: Visualizza spettri di velocità RMS in tempo reale (mm/s, 10–400 Hz), cronologia a cascata termica e spettri acustici dBFS fianco a fianco.
+• Pettine Armonico RPM 1X Trascinabile: Rileva automaticamente la velocità sincrona dell'albero tramite stima real-cepstrum o trascina il pettine armonico 1X–5X direttamente sullo spettro con scatti tattili.
+• Calcolatori Guasti Cinematici Cuscinetti: Sovrapposizioni istantanee di cursori BPFO, BPFI, BSF, FTF e frequenza di passaggio pale HVAC (BPF) utilizzando preimpostazioni SKF, NSK, FAG e Timken.
+• Misuratore di Severità ISO 10816 / 20816 Velocity-RMS: Valutazione con codifica a colori Zone A/B/C/D per Classi Macchina I–IV.
+• Esportazioni Pulite: Salva istantanee di ispezione locali e condividi tabelle di picchi CSV o report testuali.
+• Tile Rapido e Widget Home Android: Avvia un controllo vibrazionale di 10 secondi direttamente dai Quick Settings o monitora l'ultimo asset ispezionato sulla schermata home.
+
+AGGIORNAMENTO VIBRORPM PRO
+• Scanner Targhetta IA & Triage Guasti (Gemini 2.5 Flash): Scatta una foto alla targhetta motore per estrarre poli, RPM nominali e geometria dei cuscinetti, con triage di manutenzione automatizzato.
+• Certificati PDF Diagnostici firmati: Esporta report di vibrazione PDF professionali con grafici spettrali incorporati.
+• Flotta Macchine Illimitata & Cuscinetti Personalizzati: Gestisci strutture multi-impianto e geometrie di cuscinetti custom.
+• Sincronizzazione Cloud Facoltativa: Accedi con Google per eseguire il backup di macchine e ispezioni FFT tra i dispositivi.

@@ -1,0 +1,7 @@
+Versão inicial 1.0.0 do VibroRpm:
+- Tela de cascata FFT de acelerômetro triaxial e microfone acústico em painel duplo
+- Pente de harmônicos de RPM 1X–5X arrastável e autolock por cepstrum real
+- Sobreposições de cursor de falha BPFO, BPFI, BSF, FTF e BPF de ventilador
+- Zonas de severidade ISO 10816, registro de inspeção local e exportações CSV/PDF
+- Tile de verificação rápida de campo e widget de tela inicial Glance
+- OCR de placa de motor AI Pro, frota ilimitada e sincronização em nuvem

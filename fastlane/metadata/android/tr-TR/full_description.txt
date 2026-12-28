@@ -1,0 +1,15 @@
+VibroRpm, Android cihazınızı güvenilirlik teknisyenleri, HVAC uzmanları ve döner ekipman mühendisleri için üretilmiş bölünmüş ekranlı bir titreşim FFT, mil RPM ve rulman arıza frekansı çalışma tezgahına dönüştürür.
+
+TEMEL ÜCRETSİZ ÖZELLİKLER (%100 ÇEVRİMDIŞI · REKLAM YOK · GİRİŞ GEREKMEZ)
+• Üç Eksenli İvmeölçer + Akustik Mikrofon FFT Şelalesi: Gerçek zamanlı hız RMS spektrumunu (mm/s, 10–400 Hz), kaydırmalı termal şelale geçmişini ve akustik dBFS spektrumunu yan yana görüntüleyin.
+• Sürüklenebilir 1X Mil RPM Harmonik Tarağı: Gerçek kepstrum tahmini yoluyla senkron mil hızını otomatik olarak algılayın veya dokunsal mandallarla 1X–5X harmonik tarağını spektrum üzerinde doğrudan sürükleyin.
+• Rulman Kinematik Arıza Hesaplayıcıları: Yerleşik SKF, NSK, FAG ve Timken rulman ön ayarlarını kullanarak anında BPFO, BPFI, BSF, FTF ve HVAC fan Kanat Geçiş Frekansı (BPF) imleç bindirmeleri.
+• ISO 10816 / 20816 Hız-RMS Şiddet Ölçer: Makine Sınıfları I–IV arasında renk kodlu Bölge A/B/C/D değerlendirmesi.
+• Temiz Saha Dışa Aktarımları: Yerel denetim anlık görüntülerini kaydedin ve CSV tepe tablolarını veya düz metin denetim raporlarını paylaşın.
+• Yerel Android Hızlı Kontrol Kutucuğu & Ana Ekran Widget'ı: Hızlı Ayarlar'dan doğrudan 10 saniyelik bir saha titreşim anlık görüntüsü başlatın veya ana ekranınızda son denetlenen varlığınızı izleyin.
+
+VIBRORPM PRO YÜKSELTMESİ
+• AI İsimlik Tarayıcı & Arıza Triajı (Gemini 2.5 Flash): Kutupları, nominal RPM'i ve rulman geometrisini çıkarmak için bir motor isimlik fotoğrafı seçin.
+• Markalı PDF Tanı Sertifikaları: Gömülü spektrum grafikleriyle müşteriye hazır PDF titreşim raporları dışa aktarın.
+• Sınırsız Filo Profilleri & Özel Rulmanlar: Çoklu varlık tesislerini ve özel rulman geometrilerini yönetin.
+• İsteğe bağlı Kiracı Bulut Senkronizasyonu: Makineleri ve FFT denetimlerini cihazlar arasında yedeklemek için Google ile giriş yapın.

@@ -1,0 +1,7 @@
+Initial 1.0.0 release of VibroRpm:
+- Split-pane tri-axis accelerometer & acoustic mic FFT waterfall canvas
+- Draggable 1X–5X RPM harmonic comb & real-cepstrum auto-lock
+- Bearing BPFO, BPFI, BSF, FTF & fan BPF fault cursor overlays
+- ISO 10816 severity zones, Room inspection log & CSV/PDF exports
+- Quick Settings field-check tile & Glance home widget
+- Pro AI nameplate OCR, unlimited fleet & cloud sync

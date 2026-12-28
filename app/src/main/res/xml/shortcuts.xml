@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_vibro"
+        android:shortcutId="quick_fft_check"
+        android:shortcutLongLabel="@string/shortcut_quick_check_long"
+        android:shortcutShortLabel="@string/shortcut_quick_check_short">
+        <intent
+            android:action="com.northfield.vibrorpm.ACTION_QUICK_CHECK"
+            android:targetClass="com.northfield.vibrorpm.MainActivity"
+            android:targetPackage="com.northfield.vibrorpm" />
+    </shortcut>
+    <shortcut
+        android:enabled="true"
+        android:icon="@drawable/ic_tile_vibro"
+        android:shortcutId="bearing_calc"
+        android:shortcutLongLabel="@string/shortcut_bearings_long"
+        android:shortcutShortLabel="@string/shortcut_bearings_short">
+        <intent
+            android:action="com.northfield.vibrorpm.ACTION_BEARINGS"
+            android:targetClass="com.northfield.vibrorpm.MainActivity"
+            android:targetPackage="com.northfield.vibrorpm" />
+    </shortcut>
+</shortcuts>

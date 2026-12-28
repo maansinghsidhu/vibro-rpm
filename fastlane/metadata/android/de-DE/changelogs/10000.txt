@@ -1,0 +1,7 @@
+Erste Version 1.0.0 von VibroRpm:
+- Zweiteiliger dreiaxialer Beschleunigungsmesser &amp; Mikrofon-FFT-Wasserfall
+- Ziehbarer 1X–5X-RPM-Harmonischenkamm &amp; Echtrepstrum-Autolock
+- BPFO-, BPFI-, BSF-, FTF- &amp; BPF-Schadenscursorüberlagerungen
+- ISO 10816-Schweregradzonen, Inspektionsprotokoll &amp; CSV/PDF-Export
+- Feld-Schnellcheck-Kachel &amp; Glance-Startbildschirm-Widget
+- KI Pro Typenschild-OCR, unbegrenzte Flotte &amp; Cloud-Sync

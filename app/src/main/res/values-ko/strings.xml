@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">베어링 FFT 및 회전수 분석기</string>
+    <string name="tile_quick_check_label">VibroRpm 점검</string>
+    <string name="widget_name">VibroRpm 텔레메트리</string>
+    <string name="widget_description">최신 ISO 10816 속도 RMS 및 1X 축 회전수 텔레메트리</string>
+    <string name="widget_empty_title">FFT 스냅샷 없음</string>
+    <string name="widget_open_workbench">워크벤치 열기</string>
+    <string name="shortcut_quick_check_short">빠른 점검</string>
+    <string name="shortcut_quick_check_long">10초 현장 FFT 빠른 점검</string>
+    <string name="shortcut_bearings_short">베어링</string>
+    <string name="shortcut_bearings_long">베어링 결함 계산기</string>
+
+    <string name="tab_spectrum">스펙트럼 &amp; RPM</string>
+    <string name="tab_bearings">베어링 &amp; BPF</string>
+    <string name="tab_assets">자산 &amp; 기록</string>
+    <string name="tab_ai_sync">AI &amp; 동기화</string>
+
+    <string name="source_bench_sim">벤치 시뮬레이터</string>
+    <string name="source_live_fusion">라이브 듀얼 퓨전</string>
+    <string name="btn_settings">설정</string>
+    <string name="btn_pro_badge">PRO</string>
+    <string name="btn_upgrade_pro">Pro 업그레이드</string>
+    <string name="btn_lock_rpm">1X RPM 잠금</string>
+    <string name="btn_unlock_rpm">자동 잠금 해제</string>
+    <string name="btn_auto_cepstrum">자동 켑스트럼</string>
+    <string name="btn_capture_snapshot">스냅샷 캡처</string>
+    <string name="btn_export_csv">CSV 내보내기</string>
+    <string name="btn_export_txt">리포트 내보내기</string>
+    <string name="btn_export_pdf">PDF 인증서</string>
+    <string name="btn_grant_mic">마이크 퓨전 활성화</string>
+
+    <string name="label_iso_severity">ISO 10816 속도 RMS</string>
+    <string name="label_iso_class">ISO 등급</string>
+    <string name="label_shaft_rpm">축 1X RPM</string>
+    <string name="label_peak_accel">최고 가속도</string>
+    <string name="label_envelope_g">베어링 포락선</string>
+    <string name="label_cepstrum_conf">켑스트럼 잠금</string>
+    <string name="label_axis_mode">가속도 축</string>
+    <string name="label_bench_scenario">벤치 결함 프로필</string>
+    <string name="label_canvas_accel_band">3축 속도 FFT (mm/s · 0–400 Hz)</string>
+    <string name="label_canvas_acoustic_band">오디오 마이크 FFT (dBFS · 0–2 kHz)</string>
+    <string name="label_drag_rpm_hint">1X 하모닉 빗살을 수평으로 드래그하여 축 고조파 정렬</string>
+
+    <string name="zone_a_good">구역 A · 양호</string>
+    <string name="zone_b_satisfactory">구역 B · 만족</string>
+    <string name="zone_c_unsatisfactory">구역 C · 불만족</string>
+    <string name="zone_d_unacceptable">구역 D · 허용불가</string>
+
+    <string name="scenario_healthy">정상 균형</string>
+    <string name="scenario_imbalance">1X 회전자 불평형</string>
+    <string name="scenario_misalignment">2X 정렬 불량</string>
+    <string name="scenario_bpfo">외륜 BPFO</string>
+    <string name="scenario_bpfi">내륜 BPFI</string>
+    <string name="scenario_fan_bpf">공조기 블레이드 통과</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">베어링 프리셋</string>
+    <string name="bearing_balls_label">전동체 수 (N)</string>
+    <string name="bearing_ball_dia_label">볼 직경 d (mm)</string>
+    <string name="bearing_pitch_dia_label">피치 직경 D (mm)</string>
+    <string name="bearing_angle_label">접촉각 (°)</string>
+    <string name="bearing_fan_blades_label">팬 날개 수</string>
+    <string name="btn_save_custom_bearing">사용자 정의 베어링 저장</string>
+    <string name="label_fault_cursors_table">동역학적 결함 주파수</string>
+    <string name="label_dominant_peaks">우세 스펙트럼 피크</string>
+
+    <string name="assets_active_machine">활성 설비 프로필</string>
+    <string name="btn_add_machine">설비 추가</string>
+    <string name="btn_import_json">설비 군집 JSON 가져오기</string>
+    <string name="btn_export_json">설비 군집 JSON 내보내기</string>
+    <string name="label_inspection_history">저장된 FFT 스냅샷</string>
+    <string name="empty_inspections_title">캡처된 스냅샷이 없습니다</string>
+    <string name="empty_inspections_body">[스냅샷 캡처]를 탭하여 ISO 심각도와 스펙트럼 피크를 기록하세요.</string>
+
+    <string name="ai_nameplate_title">AI 명판 &amp; 결함 진단</string>
+    <string name="ai_nameplate_subtitle">Gemini 2.5 Flash로 모터 명판 사진을 스캔하여 극수, RPM 및 베어링 형상을 추출합니다.</string>
+    <string name="btn_pick_nameplate">명판 사진 스캔</string>
+    <string name="btn_run_ai_triage">스펙트럼 진단 실행</string>
+    <string name="sync_cloud_title">Pro 설비 클라우드 동기화</string>
+    <string name="sync_cloud_subtitle">Google 로그인을 통해 설비 프로필과 점검 기록을 프라이빗 클라우드에 동기화합니다.</string>
+    <string name="btn_google_signin">Google로 로그인</string>
+    <string name="btn_sync_now">지금 동기화</string>
+    <string name="btn_sign_out">로그아웃</string>
+
+    <string name="paywall_title">VibroRpm Pro 잠금 해제</string>
+    <string name="paywall_subtitle">신뢰성 엔지니어, HVAC 기술자 및 회전 긵계 팀을 위해 구축되었습니다.</string>
+    <string name="paywall_feat_ai">Gemini 2.5 Flash 모터 명판 스캐너 &amp; 결함 진단</string>
+    <string name="paywall_feat_pdf">고객용 브랜드 PDF 진단 인증서</string>
+    <string name="paywall_feat_fleet">무제한 설비 군집 &amp; 사용자 정의 베어링 프리셋</string>
+    <string name="paywall_feat_sync">멀티 디바이스 테넌트 클라우드 백업 &amp; 동기화</string>
+    <string name="plan_monthly_title">월간 Pro</string>
+    <string name="plan_yearly_title">연간 Pro · 최고 가성비</string>
+    <string name="plan_lifetime_title">평생 Pro 잠금 해제</string>
+    <string name="btn_restore_purchases">구매 복원</string>
+    <string name="btn_close">닫기</string>
+    <string name="label_debug_pro_preview">디버그 / 오프라인 Pro 미리보기</string>
+
+    <string name="settings_title">워크벤치 설정</string>
+    <string name="settings_dynamic_color">Material You 다이나믹 컬러</string>
+    <string name="settings_pro_tier">Pro 권한 미리보기</string>
+    <string name="settings_privacy_note" formatted="false">핵심 FFT 및 베어링 분석은 100% 오프라인으로 실행됩니다. 마이크와 클라우드 동기화는 선택 사항입니다.</string>
+
+    <string name="dialog_add_machine_title">신규 설비 프로필</string>
+    <string name="field_machine_name">설비명</string>
+    <string name="field_asset_tag">자산 태그</string>
+    <string name="field_nominal_rpm">정격 RPM</string>
+    <string name="btn_save">저장</string>
+    <string name="btn_cancel">취소</string>
+    <string name="btn_delete">삭제</string>
+
+    <string name="msg_snapshot_saved">로컬 점검 로그에 스냅샷이 저장되었습니다.</string>
+    <string name="msg_pro_required">VibroRpm Pro에서 사용 가능합니다 — [PRO]를 탭하여 잠금 해제하거나 미리보세요.</string>
+    <string name="msg_export_ready">내보내기가 생성되어 공유할 준비가 되었습니다.</string>
+</resources>

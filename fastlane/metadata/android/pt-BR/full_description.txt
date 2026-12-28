@@ -1,0 +1,15 @@
+O VibroRpm transforma seu dispositivo Android em uma bancada de trabalho de vibração FFT triaxial, RPM de eixo e frequência de falhas em rolamentos, construída para técnicos de confiabilidade, especialistas em HVAC e engenheiros de máquinas rotativas.
+
+PRINCIPAIS RECURSOS GRATUITOS (100% OFFLINE · SEM ANÚNCIOS · SEM LOGIN NECESSÁRIO)
+• Cascata FFT de Acelerômetro Triaxial + Microfone Acústico: visualize espectros de velocidade RMS em tempo real (mm/s, 10–400 Hz), histórico de cascata térmica e espectros acústicos em dBFS lado a lado.
+• Pente de Harmônicos de RPM de Eixo 1X Arrastável: detecte automaticamente a velocidade síncrona do eixo via estimativa de cepstrum real ou arraste o pente de harmônicos 1X–5X diretamente no espectro com detents táteis.
+• Calculadoras de Falhas Cinemáticas em Rolamentos: sobreposições de cursor BPFO, BPFI, BSF, FTF e BPF de ventiladores HVAC usando presets integrados SKF, NSK, FAG e Timken.
+• Medidor de Severidade de Velocidade RMS ISO 10816 / 20816: avaliação colorida Zona A/B/C/D nas Classes de Máquina I–IV.
+• Exportações Limpas de Campo: salve instantâneas de inspeção local e compartilhe tabelas de picos CSV ou relatórios em texto plano.
+• Tile de Verificação Rápida Nativa do Android e Widget de Tela Inicial: inicie uma instantânea de vibração de campo de 10 segundos direto das Configurações Rápidas ou monitore seu ativo inspecionado mais recente na tela inicial.
+
+ATUALIZAÇÃO VIBRORPM PRO
+• Scanner de Placa de Motor IA & Triagem de Falhas (Gemini 2.5 Flash): escolha a foto da placa de um motor para extrair polos, RPM nominal e geometria de rolamentos, além de triagem de manutenção automatizada.
+• Certificados de Diagnóstico PDF Profissionais: exporte relatórios PDF de vibração prontos para clientes com gráficos de espectro embutidos.
+• Perfis de Frota Ilimitados & Rolamentos Personalizados: gerencie instalações multi-ativos e geometrias de rolamentos personalizadas.
+• Sincronização Cloud Tenant Opcional: faça login com Google para fazer backup de máquinas e inspeções FFT entre dispositivos.

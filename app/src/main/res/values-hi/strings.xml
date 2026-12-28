@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">बियरिंग FFT और RPM विश्लेषक</string>
+    <string name="tile_quick_check_label">VibroRpm जाँच</string>
+    <string name="widget_name">VibroRpm टेलीमेट्री</string>
+    <string name="widget_description">नवीनतम ISO 10816 वेग-RMS और 1X शाफ्ट RPM टेलीमेट्री</string>
+    <string name="widget_empty_title">कोई FFT स्नैपशॉट नहीं</string>
+    <string name="widget_open_workbench">वर्करबेंच खोलें</string>
+    <string name="shortcut_quick_check_short">त्वरित जाँच</string>
+    <string name="shortcut_quick_check_long">10s फ़ील्ड FFT त्वरित जाँच</string>
+    <string name="shortcut_bearings_short">बियरिंग्स</string>
+    <string name="shortcut_bearings_long">बियरिंग फॉल्ट कैलकुलेटर</string>
+
+    <string name="tab_spectrum">स्पेक्ट्रम और RPM</string>
+    <string name="tab_bearings">बियरिंग्स और BPF</string>
+    <string name="tab_assets">एसेट्स और इतिहास</string>
+    <string name="tab_ai_sync">AI और सिंक</string>
+
+    <string name="source_bench_sim">बेंच सिम</string>
+    <string name="source_live_fusion">लाइव ड्यूल फ्यूजन</string>
+    <string name="btn_settings">सेटिंग्स</string>
+    <string name="btn_pro_badge">PRO</string>
+    <string name="btn_upgrade_pro">प्रो अपग्रेड करें</string>
+    <string name="btn_lock_rpm">1X RPM लॉक करें</string>
+    <string name="btn_unlock_rpm">ऑटो अनलॉक</string>
+    <string name="btn_auto_cepstrum">ऑटो सेपस्ट्रम</string>
+    <string name="btn_capture_snapshot">स्नैपशॉट लें</string>
+    <string name="btn_export_csv">CSV निर्यात करें</string>
+    <string name="btn_export_txt">रीडआउट निर्यात करें</string>
+    <string name="btn_export_pdf">PDF प्रमाणपत्र</string>
+    <string name="btn_grant_mic">माइक फ्यूजन सक्षम करें</string>
+
+    <string name="label_iso_severity">ISO 10816 वेग RMS</string>
+    <string name="label_iso_class">ISO क्लास</string>
+    <string name="label_shaft_rpm">शाफ्ट 1X RPM</string>
+    <string name="label_peak_accel">पीक त्वरण</string>
+    <string name="label_envelope_g">बियरिंग एनवेलप</string>
+    <string name="label_cepstrum_conf">सेपस्ट्रम लॉक</string>
+    <string name="label_axis_mode">एक्सेल अक्ष</string>
+    <string name="label_bench_scenario">बेंच फॉल्ट प्रोफाइल</string>
+    <string name="label_canvas_accel_band">ट्राय-एक्सिस वेग FFT (mm/s · 0–400 Hz)</string>
+    <string name="label_canvas_acoustic_band">ध्वनि माइक FFT (dBFS · 0–2 kHz)</string>
+    <string name="label_drag_rpm_hint">शाफ्ट हार्मोनिक्स संरेखित करने के लिए 1X कॉम्ब को क्षैतिज रूप से खींचें</string>
+
+    <string name="zone_a_good">जोन A · अच्छा</string>
+    <string name="zone_b_satisfactory">जोन B · संतोषजनक</string>
+    <string name="zone_c_unsatisfactory">जोन C · असंतोषजनक</string>
+    <string name="zone_d_unacceptable">जोन D · अस्वीकार्य</string>
+
+    <string name="scenario_healthy">संतुलित स्वस्थ</string>
+    <string name="scenario_imbalance">1X रोटर असंतुलन</string>
+    <string name="scenario_misalignment">2X मिसअलाइनमेंट</string>
+    <string name="scenario_bpfo">बाहरी रेस BPFO</string>
+    <string name="scenario_bpfi">आंतरिक रेस BPFI</string>
+    <string name="scenario_fan_bpf">HVAC ब्लेड-पास</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">बियरिंग प्रीसेट</string>
+    <string name="bearing_balls_label">रोलिंग एलिमेंट्स (N)</string>
+    <string name="bearing_ball_dia_label">बॉल व्यास d (mm)</string>
+    <string name="bearing_pitch_dia_label">पिच व्यास D (mm)</string>
+    <string name="bearing_angle_label">संपर्क कोण (°)</string>
+    <string name="bearing_fan_blades_label">पंखे के ब्लेड</string>
+    <string name="btn_save_custom_bearing">कस्टम बियरिंग सहेजें</string>
+    <string name="label_fault_cursors_table">किनेमैटिक फॉल्ट आवृत्तियाँ</string>
+    <string name="label_dominant_peaks">प्रमुख स्पेक्ट्रल पीक्स</string>
+
+    <string name="assets_active_machine">सक्रिय मशीन प्रोफाइल</string>
+    <string name="btn_add_machine">मशीन जोड़ें</string>
+    <string name="btn_import_json">फ्लीट JSON आयात करें</string>
+    <string name="btn_export_json">फ्लीट JSON निर्यात करें</string>
+    <string name="label_inspection_history">सहेजे गए FFT स्नैपशॉट</string>
+    <string name="empty_inspections_title">अभी तक कोई स्नैपशॉट कैप्चर नहीं किया गया</string>
+    <string name="empty_inspections_body">ISO गंभीरता और स्पेक्ट्रल पीक्स लॉग करने के लिए स्नैपशॉट कैप्चर टैप करें।</string>
+
+    <string name="ai_nameplate_title">AI नेमप्लेट और फॉल्ट ट्राइएज</string>
+    <string name="ai_nameplate_subtitle">पोल, RPM और बियरिंग ज्यामिति निकालने के लिए Gemini 2.5 Flash से मोटर नेमप्लेट फोटो स्कैन करें।</string>
+    <string name="btn_pick_nameplate">नेमप्लेट फोटो स्कैन करें</string>
+    <string name="btn_run_ai_triage">स्पेक्ट्रम ट्राइएज चलाएं</string>
+    <string name="sync_cloud_title">प्रो फ्लीट क्लाउड सिंक</string>
+    <string name="sync_cloud_subtitle">मशीन प्रोफाइल और निरीक्षण को अपने निजी कार्यक्षेत्र में सिंक करने के लिए वैकल्पिक Google साइन-इन।</string>
+    <string name="btn_google_signin">Google के साथ साइन इन करें</string>
+    <string name="btn_sync_now">अभी सिंक करें</string>
+    <string name="btn_sign_out">साइन आउट करें</string>
+
+    <string name="paywall_title">VibroRpm Pro अनलॉक करें</string>
+    <string name="paywall_subtitle">विश्वसनीयता इंजीनियरों, HVAC तकनीशियनों और घूर्णन उपकरण टीमों के लिए निर्मित।</string>
+    <string name="paywall_feat_ai">Gemini 2.5 Flash मोटर नेमप्लेट स्कैनर और फॉल्ट ट्राइएज</string>
+    <string name="paywall_feat_pdf">ब्रांडेड क्लाइंट PDF कंपन और बियरिंग प्रमाणपत्र</string>
+    <string name="paywall_feat_fleet">असीमित मशीन फ्लीट और कस्टम बियरिंग प्रीसेट</string>
+    <string name="paywall_feat_sync">मल्टी-डिफ़ाइस टेनेंट क्लाउड बैकअप और सिंक</string>
+    <string name="plan_monthly_title">मासिक प्रो</string>
+    <string name="plan_yearly_title">वार्षिक प्रो · सर्वोत्तम मूल्य</string>
+    <string name="plan_lifetime_title">आजीवन प्रो अनलॉक</string>
+    <string name="btn_restore_purchases">खरीद पुनर्स्थापित करें</string>
+    <string name="btn_close">बंद करें</string>
+    <string name="label_debug_pro_preview">डिबग / ऑफ़लाइन प्रो पूर्वावलोकन</string>
+
+    <string name="settings_title">वर्करबेंच सेटिंग्स</string>
+    <string name="settings_dynamic_color">मटेरियल यू डायनेमिक कलर</string>
+    <string name="settings_pro_tier">प्रो हकदारी पूर्वावलोकन</string>
+    <string name="settings_privacy_note" formatted="false">कोर FFT और बियरिंग विश्लेषण 100% ऑफ़लाइन चलता है। माइक्रोफ़ोन और क्लाउड सिंक सख्ती से वैकल्पिक हैं।</string>
+
+    <string name="dialog_add_machine_title">नई मशीन प्रोफाइल</string>
+    <string name="field_machine_name">मशीन का नाम</string>
+    <string name="field_asset_tag">एसेट टैग</string>
+    <string name="field_nominal_rpm">रेटेड RPM</string>
+    <string name="btn_save">सहेजें</string>
+    <string name="btn_cancel">रद्द करें</string>
+    <string name="btn_delete">हटाएं</string>
+
+    <string name="msg_snapshot_saved">स्नैपशॉट स्थानीय निरीक्षण लॉग में सहेजा गया।</string>
+    <string name="msg_pro_required">VibroRpm Pro में उपलब्ध — अनलॉक या पूर्वावलोकन करने के लिए PRO टैप करें।</string>
+    <string name="msg_export_ready">निर्यात उत्पन्न और साझा करने के लिए तैयार है।</string>
+</resources>

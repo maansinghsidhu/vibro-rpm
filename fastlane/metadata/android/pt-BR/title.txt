@@ -1,0 +1,1 @@
+VibroRpm: Analisador FFT e RPM

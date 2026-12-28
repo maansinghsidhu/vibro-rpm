@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">VibroRpm</string>
+    <string name="app_subtitle">محلل اهتزاز المحامل FFT وRPM</string>
+    <string name="tile_quick_check_label">فحص VibroRpm</string>
+    <string name="widget_name">قياسات VibroRpm</string>
+    <string name="widget_description">أحدث قياسات سرعة ISO 10816 RMS و RPM للعمود الدوار 1X</string>
+    <string name="widget_empty_title">لا توجد لقطة FFT</string>
+    <string name="widget_open_workbench">فتح طولة العمل</string>
+    <string name="shortcut_quick_check_short">فحص سريع</string>
+    <string name="shortcut_quick_check_long">فحص سريع للاهتزاز FFT لمدة 10 ثوانٍ</string>
+    <string name="shortcut_bearings_short">المحامل</string>
+    <string name="shortcut_bearings_long">حاسبة أعطال المحامل</string>
+
+    <string name="tab_spectrum">الطيف و RPM</string>
+    <string name="tab_bearings">المحامل و BPF</string>
+    <string name="tab_assets">الأصول والسجل</string>
+    <string name="tab_ai_sync">الذكاء الاصطناعي والمزامنة</string>
+
+    <string name="source_bench_sim">محاكاة المختبر</string>
+    <string name="source_live_fusion">دمج مباشر</string>
+    <string name="btn_settings">الإعدادات</string>
+    <string name="btn_pro_badge">احترافي</string>
+    <string name="btn_upgrade_pro">ترقية إلى الاحترافي</string>
+    <string name="btn_lock_rpm">قفل RPM 1X</string>
+    <string name="btn_unlock_rpm">فتح تلقائي</string>
+    <string name="btn_auto_cepstrum">سيبيستروم تلقائي</string>
+    <string name="btn_capture_snapshot">التقاط لقطة</string>
+    <string name="btn_export_csv">تصدير CSV</string>
+    <string name="btn_export_txt">تصدير التقرير</string>
+    <string name="btn_export_pdf">شهادة PDF</string>
+    <string name="btn_grant_mic">تمكين دمج الميكروفون</string>
+
+    <string name="label_iso_severity">سرعة ISO 10816 RMS</string>
+    <string name="label_iso_class">فئة ISO</string>
+    <string name="label_shaft_rpm">سرعة العمود 1X RPM</string>
+    <string name="label_peak_accel">ذروة التسارع</string>
+    <string name="label_envelope_g">غلاف المحامل</string>
+    <string name="label_cepstrum_conf">قفل السيبيستروم</string>
+    <string name="label_axis_mode">محور التسارع</string>
+    <string name="label_bench_scenario">ملف عطل المختبر</string>
+    <string name="label_canvas_accel_band">تحليل FFT ثلاثي المحاور (مم/ث · 0–400 هرتز)</string>
+    <string name="label_canvas_acoustic_band">تحليل صوتي للميكروفون FFT (ديسيبل · 0–2 كيلوهرتز)</string>
+    <string name="label_drag_rpm_hint">اسحب مشط 1X أفقيًا لمحاذاة توافقات العمود</string>
+
+    <string name="zone_a_good">المنطقة A · جيد</string>
+    <string name="zone_b_satisfactory">المنطقة B · مرضي</string>
+    <string name="zone_c_unsatisfactory">المنطقة C · غير مرضي</string>
+    <string name="zone_d_unacceptable">المنطقة D · غير مقبول</string>
+
+    <string name="scenario_healthy">سليم ومتوازن</string>
+    <string name="scenario_imbalance">عدم اتزان الدوار 1X</string>
+    <string name="scenario_misalignment">محاذاة خاطئة 2X</string>
+    <string name="scenario_bpfo">عطل مسار خارجي BPFO</string>
+    <string name="scenario_bpfi">عطل مسار داخلي BPFI</string>
+    <string name="scenario_fan_bpf">مرور شفرات HVAC</string>
+
+    <string name="cursor_bpfo">BPFO</string>
+    <string name="cursor_bpfi">BPFI</string>
+    <string name="cursor_bsf">BSF</string>
+    <string name="cursor_ftf">FTF</string>
+    <string name="cursor_bpf">BPF</string>
+
+    <string name="bearing_preset_label">إعدادات المحامل المسبقة</string>
+    <string name="bearing_balls_label">عناصر الدوران (N)</string>
+    <string name="bearing_ball_dia_label">قطر الكرة d (مم)</string>
+    <string name="bearing_pitch_dia_label">قطر الدائرة D (مم)</string>
+    <string name="bearing_angle_label">زاوية الاتصال (°)</string>
+    <string name="bearing_fan_blades_label">شفرات المروحة</string>
+    <string name="btn_save_custom_bearing">حفظ محمل مخصص</string>
+    <string name="label_fault_cursors_table">ترددات الأعطال الحركية</string>
+    <string name="label_dominant_peaks">القمم الطيفية المهيمنة</string>
+
+    <string name="assets_active_machine">ملف الجهاز النشط</string>
+    <string name="btn_add_machine">إضافة جهاز</string>
+    <string name="btn_import_json">استيراد JSON الأصول</string>
+    <string name="btn_export_json">تصدير JSON الأصول</string>
+    <string name="label_inspection_history">لقطات FFT المحفوظة</string>
+    <string name="empty_inspections_title">لم يتم التقاط أي لقطات بعد</string>
+    <string name="empty_inspections_body">اضغط على التقاط لقطة لتسجيل شدة ISO والقمم الطيفية.</string>
+
+    <string name="ai_nameplate_title">فحص لوحة البيانات والتشخيص بالذكاء الاصطناعي</string>
+    <string name="ai_nameplate_subtitle">امحُ لوحة بيانات المحرك باستخدام Gemini 2.5 Flash لاستخراج الأقطاب، وRPM، وهندسة المحامل.</string>
+    <string name="btn_pick_nameplate">مسح لوحة البيانات</string>
+    <string name="btn_run_ai_triage">تشغيل تشخيص الطيف</string>
+    <string name="sync_cloud_title">مزامنة سحابية للأصول الاحترافية</string>
+    <string name="sync_cloud_subtitle">تسجيل دخول اختيارى بـ Google لمزامنة ملفات الأجهزة والفحوصات إلى مساحة عملك الخاصة.</string>
+    <string name="btn_google_signin">تسجيل الدخول بواسطة Google</string>
+    <string name="btn_sync_now">مزامنة الآن</string>
+    <string name="btn_sign_out">تسجيل الخروج</string>
+
+    <string name="paywall_title">فتح إصدار VibroRpm Pro</string>
+    <string name="paywall_subtitle">مصمم لمهندسي الموثوقية، وفنيي تكييف الهواء وفريق المعدات الدوارة.</string>
+    <string name="paywall_feat_ai">ماسح لوحة البيانات وتشخيص الأعطال بـ Gemini 2.5 Flash</string>
+    <string name="paywall_feat_pdf">شهادات تقارير الاهتزاز والمحامل الاحترافية للعملاء بـ PDF</string>
+    <string name="paywall_feat_fleet">إدارة أصول غير محدودة ومحامل مخصصة</string>
+    <string name="paywall_feat_sync">نسخ احتياطي سحابي ومزامنة متعددة الأجهزة</string>
+    <string name="plan_monthly_title">اشتراك شهري احترافي</string>
+    <string name="plan_yearly_title">اشتراك سنوي احترافي · الأفضل قيمة</string>
+    <string name="plan_lifetime_title">فتح النسخة الاحترافية مدى الحياة</string>
+    <string name="btn_restore_purchases">استعادة المشتريات</string>
+    <string name="btn_close">إغلاق</string>
+    <string name="label_debug_pro_preview">معاينة الوضع الاحترافي غير المتصل / التصحيح</string>
+
+    <string name="settings_title">إعدادات طاولة العمل</string>
+    <string name="settings_dynamic_color">لون Material You الديناميكي</string>
+    <string name="settings_pro_tier">معاينة الترخيص الاحترافي</string>
+    <string name="settings_privacy_note" formatted="false">يعمل تحليل FFT والمحامل بنسبة 100% بدون إنترنت. الميكروفون والمزامنة السحابية اختيارية تماماً.</string>
+
+    <string name="dialog_add_machine_title">ملف تعريف جهاز جديد</string>
+    <string name="field_machine_name">اسم الجهاز</string>
+    <string name="field_asset_tag">رمز الأصل</string>
+    <string name="field_nominal_rpm">السرعة المقدرة RPM</string>
+    <string name="btn_save">حفظ</string>
+    <string name="btn_cancel">إلغاء</string>
+    <string name="btn_delete">حذف</string>
+
+    <string name="msg_snapshot_saved">تم حفظ اللقطة في سجل الفحص المحلي.</string>
+    <string name="msg_pro_required">متاح في VibroRpm Pro — اضغط على PRO للفتح أو المعاينة.</string>
+    <string name="msg_export_ready">تم إنشاء التصدير وهو جاهز للمشاركة.</string>
+</resources>

@@ -1,0 +1,7 @@
+VibroRpm 初始 1.0.0 版本：
+- 三轴加速度计与声学麦克风 FFT 瀑布图画布
+- 可拖动 1X–5X RPM 谐波梳齿及实倒谱自动锁定
+- 轴承 BPFO、BPFI、BSF、FTF 及风扇 BPF 故障光标叠加
+- ISO 10816 严重度分区、巡检日志及 CSV/PDF 导出
+- 现场快速检查磁贴与 Glance 桌面小组件
+- Pro AI 铭牌 OCR、无限设备群及云同步
