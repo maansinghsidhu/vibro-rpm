@@ -1,0 +1,38 @@
+appId: com.northfield.vibrorpm
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "txt_rms_velocity"
+- tapOn:
+    id: "btn_capture_snapshot"
+- tapOn:
+    id: "tab_assets"
+- swipe:
+    start: 8%, 72%
+    end: 8%, 35%
+- assertVisible:
+    id: "btn_export_json"
+- swipe:
+    start: 8%, 35%
+    end: 8%, 72%
+- tapOn:
+    id: "btn_pro_paywall"
+- assertVisible:
+    id: "btn_plan_vibrorpm_pro_yearly"
+- tapOn:
+    id: "switch_debug_pro_preview"
+- tapOn:
+    id: "btn_close_paywall"
+- tapOn:
+    id: "tab_ai_sync"
+- swipe:
+    start: 8%, 72%
+    end: 8%, 35%
+- tapOn:
+    id: "btn_run_ai_triage"
+- extendedWaitUntil:
+    visible:
+      id: "card_ai_result"
+    timeout: 10000
+- takeScreenshot: "03-iso-severity-snapshot-csv"

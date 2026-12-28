@@ -23,12 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.northfield.vibrorpm.BuildConfig
 import com.northfield.vibrorpm.R
 
 @OptIn(ExperimentalComposeUiApi::class)
@@ -72,27 +74,40 @@ fun SettingsDialog(
                         modifier = Modifier.testTag("switch_dynamic_color"),
                     )
                 }
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_pro_tier),
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f),
-                    )
-                    Switch(
-                        checked = debugProPreview,
-                        onCheckedChange = onToggleDebugPro,
-                        modifier = Modifier.testTag("switch_settings_pro_preview"),
-                    )
+                if (BuildConfig.DEBUG) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_pro_tier),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Switch(
+                            checked = debugProPreview,
+                            onCheckedChange = onToggleDebugPro,
+                            modifier = Modifier.testTag("switch_settings_pro_preview"),
+                        )
+                    }
                 }
                 Text(
                     text = stringResource(R.string.settings_privacy_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                val uriHandler = LocalUriHandler.current
+                TextButton(
+                    onClick = {
+                        runCatching {
+                            uriHandler.openUri("https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#vibro-rpm")
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Text(text = "Privacy Policy")
+                }
             }
         },
         confirmButton = {

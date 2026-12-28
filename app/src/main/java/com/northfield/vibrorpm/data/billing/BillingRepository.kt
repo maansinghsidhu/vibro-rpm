@@ -13,6 +13,7 @@ import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
 import com.android.billingclient.api.QueryPurchasesParams
+import com.northfield.vibrorpm.BuildConfig
 import com.northfield.vibrorpm.data.local.UserPreferencesRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -66,7 +67,7 @@ data class BillingState(
 
 /**
  * Google Play Billing Library v8.0.0 repository managing Pro subscriptions and lifetime unlock
- * with ON_RESUME purchase reconciliation, pending-purchase safety, and offline preview switch.
+ * with ON_RESUME purchase reconciliation, pending-purchase safety, and debug-only preview switch.
  */
 class BillingRepository(
     context: Context,
@@ -80,6 +81,11 @@ class BillingRepository(
     val state: StateFlow<BillingState> = _state.asStateFlow()
 
     private val productDetailsMap = mutableMapOf<String, ProductDetails>()
+    private val purchaseLock = Any()
+    private var hasActiveSubs = false
+    private var hasActiveInApp = false
+    private var hasPendingSubs = false
+    private var hasPendingInApp = false
 
     private val billingClient: BillingClient = BillingClient.newBuilder(appContext)
         .setListener(this)
@@ -95,14 +101,15 @@ class BillingRepository(
     init {
         scope.launch {
             preferencesRepository.preferencesFlow.collect { prefs ->
+                val debugAllowed = BuildConfig.DEBUG && prefs.debugProPreview
                 _state.update { current ->
-                    val effectiveTier = if (current.isPlayProActive || prefs.debugProPreview) {
+                    val effectiveTier = if (current.isPlayProActive || debugAllowed) {
                         BillingTier.PRO
                     } else {
                         BillingTier.FREE
                     }
                     current.copy(
-                        isDebugProPreview = prefs.debugProPreview,
+                        isDebugProPreview = debugAllowed,
                         tier = effectiveTier,
                     )
                 }
@@ -139,19 +146,21 @@ class BillingRepository(
     }
 
     fun reconcilePurchases() {
-        if (!billingClient.isReady) return
-        val activeFlags = mutableListOf(false, false)
-        var pendingSeen = false
-
+        if (!billingClient.isReady) {
+            connectAndQuery()
+            return
+        }
         val subParams = QueryPurchasesParams.newBuilder()
             .setProductType(BillingClient.ProductType.SUBS)
             .build()
         billingClient.queryPurchasesAsync(subParams) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 val (hasPro, hasPending) = processPurchases(purchases)
-                activeFlags[0] = hasPro
-                pendingSeen = pendingSeen || hasPending
-                updateProState(activeFlags[0] || activeFlags[1], pendingSeen)
+                synchronized(purchaseLock) {
+                    hasActiveSubs = hasPro
+                    hasPendingSubs = hasPending
+                    updateProState(hasActiveSubs || hasActiveInApp, hasPendingSubs || hasPendingInApp)
+                }
             }
         }
 
@@ -161,9 +170,11 @@ class BillingRepository(
         billingClient.queryPurchasesAsync(inAppParams) { result, purchases ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
                 val (hasPro, hasPending) = processPurchases(purchases)
-                activeFlags[1] = hasPro
-                pendingSeen = pendingSeen || hasPending
-                updateProState(activeFlags[0] || activeFlags[1], pendingSeen)
+                synchronized(purchaseLock) {
+                    hasActiveInApp = hasPro
+                    hasPendingInApp = hasPending
+                    updateProState(hasActiveSubs || hasActiveInApp, hasPendingSubs || hasPendingInApp)
+                }
             }
         }
     }
@@ -186,9 +197,7 @@ class BillingRepository(
             QueryProductDetailsParams.newBuilder().setProductList(subsList).build(),
         ) { result, detailsResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                detailsResult.productDetailsList.forEach { pd ->
-                    productDetailsMap[pd.productId] = pd
-                }
+                detailsResult.productDetailsList.forEach { pd -> productDetailsMap[pd.productId] = pd }
                 refreshOffersFromStore()
             }
         }
@@ -197,9 +206,7 @@ class BillingRepository(
             QueryProductDetailsParams.newBuilder().setProductList(inAppList).build(),
         ) { result, detailsResult ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                detailsResult.productDetailsList.forEach { pd ->
-                    productDetailsMap[pd.productId] = pd
-                }
+                detailsResult.productDetailsList.forEach { pd -> productDetailsMap[pd.productId] = pd }
                 refreshOffersFromStore()
             }
         }
@@ -228,7 +235,7 @@ class BillingRepository(
         val pd = productDetailsMap[productId]
         if (!billingClient.isReady || pd == null) {
             _state.update {
-                it.copy(statusMessage = "Play Store unavailable offline. Use Debug Pro Preview to test Pro tools.")
+                it.copy(statusMessage = "Google Play Billing unavailable offline. Check connection and try Restore Purchases.")
             }
             return false
         }
@@ -255,6 +262,7 @@ class BillingRepository(
     }
 
     fun setDebugProPreview(enabled: Boolean) {
+        if (!BuildConfig.DEBUG) return
         scope.launch {
             preferencesRepository.setDebugProPreview(enabled)
         }
@@ -268,7 +276,11 @@ class BillingRepository(
         when (result.responseCode) {
             BillingClient.BillingResponseCode.OK -> {
                 val (hasPro, hasPending) = processPurchases(purchases.orEmpty())
-                updateProState(hasPro, hasPending)
+                synchronized(purchaseLock) {
+                    val mergedPro = hasPro || hasActiveSubs || hasActiveInApp
+                    val mergedPending = hasPending || hasPendingSubs || hasPendingInApp
+                    updateProState(mergedPro, mergedPending)
+                }
             }
             BillingClient.BillingResponseCode.USER_CANCELED -> {
                 _state.update { it.copy(statusMessage = null) }
@@ -297,7 +309,12 @@ class BillingRepository(
                         val ackParams = AcknowledgePurchaseParams.newBuilder()
                             .setPurchaseToken(purchase.purchaseToken)
                             .build()
-                        billingClient.acknowledgePurchase(ackParams) { }
+                        billingClient.acknowledgePurchase(ackParams) { ackResult ->
+                            if (ackResult.responseCode != BillingClient.BillingResponseCode.OK) {
+                                val msg = "Ack pending (${ackResult.responseCode}); tap Restore Purchases."
+                                _state.update { it.copy(statusMessage = msg) }
+                            }
+                        }
                     }
                 }
                 Purchase.PurchaseState.PENDING -> {
@@ -310,7 +327,8 @@ class BillingRepository(
 
     private fun updateProState(playProActive: Boolean, pending: Boolean) {
         _state.update { current ->
-            val effectiveTier = if (playProActive || current.isDebugProPreview) {
+            val debugAllowed = BuildConfig.DEBUG && current.isDebugProPreview
+            val effectiveTier = if (playProActive || debugAllowed) {
                 BillingTier.PRO
             } else {
                 BillingTier.FREE

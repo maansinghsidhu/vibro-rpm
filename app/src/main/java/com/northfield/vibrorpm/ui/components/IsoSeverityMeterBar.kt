@@ -6,6 +6,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,6 +36,7 @@ import com.northfield.vibrorpm.ui.theme.IsoZoneDRedDark
 import com.northfield.vibrorpm.ui.theme.IsoZoneDRedLight
 import java.util.Locale
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IsoSeverityMeterBar(
     rmsVelocityMmS: Double,
@@ -63,10 +66,10 @@ fun IsoSeverityMeterBar(
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Column {
                 Text(
@@ -84,9 +87,10 @@ fun IsoSeverityMeterBar(
 
             Box(
                 modifier = Modifier
+                    .align(Alignment.CenterVertically)
                     .clip(RoundedCornerShape(6.dp))
-                    .background(zoneColor.copy(alpha = 0.18f))
-                    .border(1.dp, zoneColor, RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .border(1.5.dp, zoneColor, RoundedCornerShape(6.dp))
                     .padding(horizontal = 10.dp, vertical = 4.dp),
             ) {
                 Text(
@@ -123,9 +127,10 @@ fun IsoSeverityMeterBar(
             }
         }
 
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
                 text = "${stringResource(R.string.label_shaft_rpm)}: ${effectiveRpm.toInt()} ${if (isRpmLocked) "LOCK" else "AUTO"}",

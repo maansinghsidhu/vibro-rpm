@@ -1,0 +1,27 @@
+appId: com.northfield.vibrorpm
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: "canvas_dual_fft_waterfall"
+- tapOn:
+    id: "tab_bearings"
+- swipe:
+    start: 8%, 72%
+    end: 8%, 32%
+- assertVisible:
+    id: "txt_freq_bpfo"
+- assertVisible:
+    id: "txt_freq_bpfi"
+- tapOn:
+    id: "btn_blades_plus"
+- takeScreenshot: "02-bearing-fault-cursor-overlay"
+- swipe:
+    start: 8%, 32%
+    end: 8%, 72%
+- tapOn:
+    id: "tab_spectrum"
+- tapOn:
+    id: "chip_cursor_bsf"
+- tapOn:
+    id: "chip_cursor_ftf"
