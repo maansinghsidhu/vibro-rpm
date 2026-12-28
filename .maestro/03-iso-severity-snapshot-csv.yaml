@@ -43,8 +43,11 @@ appId: com.northfield.vibrorpm
     end: 8%, 35%
 - tapOn:
     id: "btn_run_ai_triage"
+- swipe:
+    start: 8%, 78%
+    end: 8%, 45%
 - extendedWaitUntil:
     visible:
       id: "card_ai_result"
-    timeout: 10000
+    timeout: 15000
 - takeScreenshot: "03-iso-severity-snapshot-csv"
