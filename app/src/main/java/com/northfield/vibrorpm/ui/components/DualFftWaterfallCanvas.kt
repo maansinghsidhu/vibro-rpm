@@ -8,7 +8,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -21,7 +22,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
@@ -133,12 +133,13 @@ fun DualFftWaterfallCanvas(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CanvasHeaderRow(cursors: FaultCursorFrequencies) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = stringResource(R.string.label_canvas_accel_band),
@@ -154,13 +155,15 @@ private fun CanvasHeaderRow(cursors: FaultCursorFrequencies) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun CanvasFooterRow() {
-    Row(
+    FlowRow(
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 4.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Text(
             text = stringResource(R.string.label_canvas_acoustic_band),
@@ -337,18 +340,23 @@ private fun DrawScope.drawFaultCursors(
         if (visibility.showFtf) add("FTF" to (cursors.ftfHz to CursorFtfColor))
         if (visibility.showBpf) add("BPF" to (cursors.bpfHz to CursorBpfColor))
     }
+    val badgeSampleHeight = textMeasurer.measure(
+        text = "BPFO",
+        style = TextStyle(fontFamily = RobotoMonoFamily, fontSize = 9.sp, fontWeight = FontWeight.Medium),
+    ).size.height + 4f
     items.forEachIndexed { idx, (label, pair) ->
         val (freqHz, color) = pair
         if (freqHz in 1.0..maxDisplayHz) {
             val cx = ((freqHz / maxDisplayHz) * size.width).toFloat()
             drawLine(
                 color = color.copy(alpha = 0.85f),
-                start = Offset(cx, 18f),
+                start = Offset(cx, badgeSampleHeight),
                 end = Offset(cx, size.height),
                 strokeWidth = 1.6f,
                 pathEffect = dash,
             )
-            drawMarkerBadge(textMeasurer, label, cx, 22f + (idx % 2) * 18f, color, size.width)
+            val rowY = badgeSampleHeight + 4f + (idx % 2) * (badgeSampleHeight + 2f)
+            drawMarkerBadge(textMeasurer, label, cx, rowY, color, size.width)
         }
     }
 }

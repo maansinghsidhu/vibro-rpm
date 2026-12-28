@@ -1,0 +1,28 @@
+appId: com.northfield.vibrorpm
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: "txt_rms_velocity"
+    timeout: 10000
+- assertVisible:
+    id: "canvas_dual_fft_waterfall"
+- tapOn:
+    id: "btn_lock_rpm"
+- swipe:
+    start: 8%, 75%
+    end: 8%, 45%
+- tapOn:
+    id: "btn_rpm_plus"
+- swipe:
+    start: 8%, 45%
+    end: 8%, 75%
+- assertVisible:
+    id: "txt_effective_rpm"
+- swipe:
+    start: 8%, 75%
+    end: 8%, 45%
+- tapOn:
+    id: "btn_auto_cepstrum"
+- takeScreenshot: "01-dual-sensor-fft-rpm-lock"

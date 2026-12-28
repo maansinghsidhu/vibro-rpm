@@ -39,12 +39,10 @@ import com.northfield.vibrorpm.widget.VibroRpmWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -123,6 +121,20 @@ class WorkbenchViewModel @JvmOverloads constructor(
     private val syncRepo = CloudSyncRepository(application, dao, prefsRepo)
     private val sensorEngine = DualSensorFusionEngine(application)
 
+    private val initialSource = runCatching {
+        SignalSource.valueOf(savedStateHandle.get<String>("signal_source") ?: SignalSource.BENCH_SIMULATOR.name)
+    }.getOrDefault(SignalSource.BENCH_SIMULATOR)
+
+    private val initialScenario = runCatching {
+        BenchFaultScenario.valueOf(
+            savedStateHandle.get<String>("bench_scenario") ?: BenchFaultScenario.OUTER_RACE_BPFO.name,
+        )
+    }.getOrDefault(BenchFaultScenario.OUTER_RACE_BPFO)
+
+    private val initialAxis = runCatching {
+        AxisMode.valueOf(savedStateHandle.get<String>("axis_mode") ?: AxisMode.VECTOR_SUM.name)
+    }.getOrDefault(AxisMode.VECTOR_SUM)
+
     private val activeTabFlow = MutableStateFlow(
         runCatching {
             WorkbenchTab.valueOf(savedStateHandle.get<String>("active_tab") ?: WorkbenchTab.SPECTRUM.name)
@@ -131,26 +143,32 @@ class WorkbenchViewModel @JvmOverloads constructor(
 
     private val streamConfigFlow = MutableStateFlow(
         StreamConfig(
-            signalSource = SignalSource.BENCH_SIMULATOR,
-            scenario = BenchFaultScenario.OUTER_RACE_BPFO,
-            manualRpm = 1780.0,
+            signalSource = initialSource,
+            scenario = initialScenario,
+            manualRpm = initialScenario.defaultRpm,
             isRpmLocked = false,
             bearing = BearingKinematics.builtInPresets.first(),
             bladeCount = 5,
             isoClass = IsoMachineClass.CLASS_II_MEDIUM,
-            axisMode = AxisMode.VECTOR_SUM,
+            axisMode = initialAxis,
         ),
     )
 
     private val waterfallHistory = ArrayDeque<FloatArray>(16)
-    private val _uiState = MutableStateFlow(WorkbenchUiState())
+    private val _uiState = MutableStateFlow(
+        WorkbenchUiState(
+            activeTab = activeTabFlow.value,
+            signalSource = initialSource,
+            scenario = initialScenario,
+            axisMode = initialAxis,
+            showPaywall = savedStateHandle.get<Boolean>("show_paywall") ?: false,
+            showSettings = savedStateHandle.get<Boolean>("show_settings") ?: false,
+            showAddMachineDialog = savedStateHandle.get<Boolean>("show_add_machine") ?: false,
+        ),
+    )
     val uiState: StateFlow<WorkbenchUiState> = _uiState.asStateFlow()
 
-    val billingState: StateFlow<BillingState> = billingRepo.state.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5_000),
-        BillingState(),
-    )
+    val billingState: StateFlow<BillingState> = billingRepo.state
 
     init {
         seedInitialCatalog()
@@ -334,6 +352,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
         } else {
             SignalSource.BENCH_SIMULATOR
         }
+        savedStateHandle["signal_source"] = next.name
         streamConfigFlow.update { it.copy(signalSource = next) }
         _uiState.update { it.copy(signalSource = next) }
     }
@@ -342,6 +361,8 @@ class WorkbenchViewModel @JvmOverloads constructor(
 
     fun selectScenario(scenario: BenchFaultScenario) {
         val rpm = scenario.defaultRpm
+        savedStateHandle["signal_source"] = SignalSource.BENCH_SIMULATOR.name
+        savedStateHandle["bench_scenario"] = scenario.name
         streamConfigFlow.update {
             it.copy(signalSource = SignalSource.BENCH_SIMULATOR, scenario = scenario, manualRpm = rpm)
         }
@@ -354,6 +375,7 @@ class WorkbenchViewModel @JvmOverloads constructor(
     }
 
     fun selectAxisMode(axis: AxisMode) {
+        savedStateHandle["axis_mode"] = axis.name
         streamConfigFlow.update { it.copy(axisMode = axis) }
         _uiState.update { it.copy(axisMode = axis) }
     }
@@ -620,42 +642,49 @@ class WorkbenchViewModel @JvmOverloads constructor(
 
     fun importFleetJson(uri: Uri) {
         viewModelScope.launch(Dispatchers.IO) {
-            val bytes = runCatching {
-                getApplication<Application>().contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            }.getOrNull() ?: return@launch showMessage("Unable to read selected JSON file.")
+            val bytes = WorkbenchExportHelper.readBoundedBytes(
+                getApplication(),
+                uri,
+                ExportFormatter.MAX_IMPORT_BYTES,
+            ) ?: return@launch showMessage("Unable to read selected JSON file.")
             ExportFormatter.decodeBackupBundle(bytes)
                 .onSuccess { bundle ->
+                    val isPro = billingState.value.isPro
+                    val maxMachines = if (isPro) ExportFormatter.MAX_IMPORT_RECORDS else 1
+                    val maxCustomBearings = if (isPro) ExportFormatter.MAX_IMPORT_RECORDS else 1
                     val now = System.currentTimeMillis()
                     dao.upsertBearingPresets(
-                        bundle.customBearings.map {
+                        bundle.customBearings.take(maxCustomBearings).map {
                             BearingPresetEntity(
-                                code = it.code,
-                                manufacturer = it.manufacturer,
-                                ballCount = it.ballCount,
-                                ballDiameterMm = it.ballDiameterMm,
-                                pitchDiameterMm = it.pitchDiameterMm,
-                                contactAngleDeg = it.contactAngleDeg,
+                                code = it.code.trim().ifBlank { "IMPORTED-BRG" },
+                                manufacturer = it.manufacturer.trim().ifBlank { "Custom" },
+                                ballCount = it.ballCount.coerceIn(4, 32),
+                                ballDiameterMm = it.ballDiameterMm.coerceIn(2.0, 50.0),
+                                pitchDiameterMm = it.pitchDiameterMm.coerceIn(10.0, 300.0),
+                                contactAngleDeg = it.contactAngleDeg.coerceIn(0.0, 45.0),
                                 isCustom = true,
                                 updatedAtMillis = now,
                             )
                         },
                     )
                     dao.upsertMachines(
-                        bundle.machines.map {
+                        bundle.machines.take(maxMachines).map {
+                            val validIso = IsoMachineClass.entries.firstOrNull { cls -> cls.code == it.isoClassCode }?.code
+                                ?: IsoMachineClass.CLASS_II_MEDIUM.code
                             MachineProfileEntity(
-                                id = it.id,
-                                name = it.name,
-                                assetTag = it.assetTag,
-                                isoClassCode = it.isoClassCode,
-                                nominalRpm = it.nominalRpm,
-                                bladeCount = it.bladeCount,
-                                bearingCode = it.bearingCode,
-                                notes = it.notes,
+                                id = it.id.trim().ifBlank { UUID.randomUUID().toString() },
+                                name = it.name.trim().ifBlank { "Imported Machine" },
+                                assetTag = it.assetTag.trim().ifBlank { "IMP-01" },
+                                isoClassCode = validIso,
+                                nominalRpm = it.nominalRpm.coerceIn(300.0, 12000.0),
+                                bladeCount = it.bladeCount.coerceIn(2, 24),
+                                bearingCode = it.bearingCode.trim().ifBlank { BearingKinematics.builtInPresets.first().code },
+                                notes = it.notes.take(500),
                                 updatedAtMillis = now,
                             )
                         },
                     )
-                    showMessage("Imported ${bundle.machines.size} machines.")
+                    showMessage("Imported ${bundle.machines.take(maxMachines).size} machines.")
                 }
                 .onFailure { showMessage(it.message ?: "Invalid backup JSON.") }
         }
@@ -709,9 +738,20 @@ class WorkbenchViewModel @JvmOverloads constructor(
     fun setDynamicColor(enabled: Boolean) {
         viewModelScope.launch { prefsRepo.setDynamicColor(enabled) }
     }
-    fun setShowPaywall(visible: Boolean) = _uiState.update { it.copy(showPaywall = visible) }
-    fun setShowSettings(visible: Boolean) = _uiState.update { it.copy(showSettings = visible) }
-    fun setShowAddMachineDialog(visible: Boolean) = _uiState.update { it.copy(showAddMachineDialog = visible) }
+    fun setShowPaywall(visible: Boolean) {
+        savedStateHandle["show_paywall"] = visible
+        _uiState.update { it.copy(showPaywall = visible) }
+    }
+
+    fun setShowSettings(visible: Boolean) {
+        savedStateHandle["show_settings"] = visible
+        _uiState.update { it.copy(showSettings = visible) }
+    }
+
+    fun setShowAddMachineDialog(visible: Boolean) {
+        savedStateHandle["show_add_machine"] = visible
+        _uiState.update { it.copy(showAddMachineDialog = visible) }
+    }
 
     fun clearMessage() {
         _uiState.update { it.copy(snackbarMessage = null) }

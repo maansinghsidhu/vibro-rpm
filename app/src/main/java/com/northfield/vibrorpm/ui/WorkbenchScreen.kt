@@ -287,6 +287,7 @@ private fun WorkbenchOverlays(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun WorkbenchTopBar(
     signalSource: SignalSource,
@@ -296,15 +297,15 @@ private fun WorkbenchTopBar(
     onOpenSettings: () -> Unit,
 ) {
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 2.dp) {
-        Row(
+        FlowRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .statusBarsPadding()
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Column(modifier = Modifier.padding(end = 8.dp)) {
                 Text(
                     text = stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
@@ -335,6 +336,7 @@ private fun WorkbenchTopBar(
                                 stringResource(R.string.source_bench_sim)
                             },
                             style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1,
                         )
                     },
                     modifier = Modifier
@@ -354,6 +356,7 @@ private fun WorkbenchTopBar(
                             stringResource(R.string.btn_upgrade_pro)
                         },
                         style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1,
                     )
                 }
                 IconButton(
@@ -554,24 +557,25 @@ private fun FaultCursorToggleChips(state: WorkbenchUiState, viewModel: Workbench
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RpmFineTuneRow(state: WorkbenchUiState, viewModel: WorkbenchViewModel) {
-    Row(
+    FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         OutlinedButton(
             onClick = { viewModel.updateManualRpm(state.cursors.rpm - 60.0, lock = true) },
             modifier = Modifier.heightIn(min = 48.dp).testTag("btn_rpm_minus"),
-        ) { Text("-60 RPM") }
+        ) { Text("-60 RPM", maxLines = 1) }
         OutlinedButton(
             onClick = { viewModel.updateManualRpm(state.cursors.rpm + 60.0, lock = true) },
             modifier = Modifier.heightIn(min = 48.dp).testTag("btn_rpm_plus"),
-        ) { Text("+60 RPM") }
+        ) { Text("+60 RPM", maxLines = 1) }
         FilledTonalButton(
             onClick = viewModel::snapToAutoCepstrum,
-            modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("btn_auto_cepstrum"),
+            modifier = Modifier.heightIn(min = 48.dp).testTag("btn_auto_cepstrum"),
         ) {
             Icon(imageVector = Icons.Default.Tune, contentDescription = null)
             Spacer(modifier = Modifier.width(4.dp))

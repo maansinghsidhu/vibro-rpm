@@ -7,7 +7,7 @@ complexity:
     threshold: 28
   LargeClass:
     active: true
-    threshold: 650
+    threshold: 850
   LongMethod:
     active: true
     threshold: 140

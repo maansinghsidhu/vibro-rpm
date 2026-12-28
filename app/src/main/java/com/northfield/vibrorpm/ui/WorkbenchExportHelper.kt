@@ -13,9 +13,31 @@ import com.northfield.vibrorpm.domain.DualSpectrumSnapshot
 import com.northfield.vibrorpm.domain.ExportFormatter
 import com.northfield.vibrorpm.domain.FaultCursorFrequencies
 import com.northfield.vibrorpm.domain.IsoMachineClass
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 internal object WorkbenchExportHelper {
+
+    fun readBoundedBytes(app: Application, uri: Uri, maxBytes: Int): ByteArray? {
+        return runCatching {
+            app.contentResolver.openInputStream(uri)?.use { stream ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val read = stream.read(buf)
+                    if (read <= 0) break
+                    total += read
+                    if (total > maxBytes) {
+                        out.write(buf, 0, read - (total - maxBytes - 1))
+                        return@use out.toByteArray()
+                    }
+                    out.write(buf, 0, read)
+                }
+                out.toByteArray()
+            }
+        }.getOrNull()
+    }
 
     fun writeAndCreateShareIntent(
         app: Application,

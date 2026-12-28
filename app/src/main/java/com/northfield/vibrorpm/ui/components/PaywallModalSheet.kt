@@ -28,11 +28,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.unit.dp
+import com.northfield.vibrorpm.BuildConfig
 import com.northfield.vibrorpm.R
 import com.northfield.vibrorpm.data.billing.BillingPlanOffer
 import com.northfield.vibrorpm.data.billing.BillingState
@@ -73,23 +75,32 @@ fun PaywallModalSheet(
             billingState.offers.forEach { offer ->
                 PaywallPlanCard(offer = offer, onSelectPlan = onSelectPlan)
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(vertical = 4.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            if (BuildConfig.DEBUG) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.label_debug_pro_preview),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Switch(
+                        checked = billingState.isDebugProPreview,
+                        onCheckedChange = onToggleDebugPreview,
+                        modifier = Modifier.testTag("switch_debug_pro_preview"),
+                    )
+                }
+            }
+            if (billingState.isPendingPurchase) {
                 Text(
-                    text = stringResource(R.string.label_debug_pro_preview),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.weight(1f),
-                )
-                Switch(
-                    checked = billingState.isDebugProPreview,
-                    onCheckedChange = onToggleDebugPreview,
-                    modifier = Modifier.testTag("switch_debug_pro_preview"),
+                    text = "Purchase pending Google Play confirmation — Pro unlocks once settled.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.primary,
                 )
             }
             if (!billingState.statusMessage.isNullOrBlank()) {
@@ -98,6 +109,17 @@ fun PaywallModalSheet(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.secondary,
                 )
+            }
+            val uriHandler = LocalUriHandler.current
+            TextButton(
+                onClick = {
+                    runCatching {
+                        uriHandler.openUri("https://maansinghsidhu.github.io/northfield-software-ltd/privacy-policy.html#vibro-rpm")
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Text(text = "Privacy & Subscription Terms")
             }
             PaywallFooterActions(
                 onRestorePurchases = onRestorePurchases,

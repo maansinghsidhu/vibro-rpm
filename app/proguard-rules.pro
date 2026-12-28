@@ -17,7 +17,8 @@
 
 # Room Database
 -keep class * extends androidx.room.RoomDatabase { <init>(); }
--keep @androidx.room.Entity class *
+-keep @androidx.room.Entity class * { *; }
+-keep class com.northfield.vibrorpm.data.local.** { *; }
 -dontwarn androidx.room.paging.**
 
 # Play Billing v8
@@ -28,6 +29,8 @@
 -keep class com.google.firebase.ai.** { *; }
 -keep class com.google.firebase.auth.** { *; }
 -keep class com.google.firebase.firestore.** { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }
+-keep class androidx.credentials.** { *; }
 
 # Glance AppWidget
 -keep class com.northfield.vibrorpm.widget.** { *; }
