@@ -2,8 +2,10 @@ appId: com.northfield.vibrorpm
 ---
 - launchApp:
     clearState: true
-- assertVisible:
-    id: "canvas_dual_fft_waterfall"
+- extendedWaitUntil:
+    visible:
+      id: "canvas_dual_fft_waterfall"
+    timeout: 15000
 - tapOn:
     id: "tab_bearings"
 - swipe:

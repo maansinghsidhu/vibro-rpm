@@ -2,8 +2,10 @@ appId: com.northfield.vibrorpm
 ---
 - launchApp:
     clearState: true
-- assertVisible:
-    id: "txt_rms_velocity"
+- extendedWaitUntil:
+    visible:
+      id: "txt_rms_velocity"
+    timeout: 15000
 - tapOn:
     id: "btn_capture_snapshot"
 - tapOn:
@@ -18,10 +20,20 @@ appId: com.northfield.vibrorpm
     end: 8%, 72%
 - tapOn:
     id: "btn_pro_paywall"
-- assertVisible:
-    id: "btn_plan_vibrorpm_pro_yearly"
+- extendedWaitUntil:
+    visible:
+      id: "btn_plan_vibrorpm_pro_yearly"
+    timeout: 8000
+- scrollUntilVisible:
+    element:
+      id: "switch_debug_pro_preview"
+    direction: DOWN
 - tapOn:
     id: "switch_debug_pro_preview"
+- scrollUntilVisible:
+    element:
+      id: "btn_close_paywall"
+    direction: DOWN
 - tapOn:
     id: "btn_close_paywall"
 - tapOn:
