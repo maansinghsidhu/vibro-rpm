@@ -117,6 +117,9 @@ android {
         abortOnError = true
         warningsAsErrors = false
         checkReleaseBuilds = false
+        textReport = true
+        textOutput = file("stdout")
+        htmlOutput = file("build/reports/lint-results-debug.html")
     }
 }
 

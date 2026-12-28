@@ -1,6 +1,7 @@
 package com.northfield.vibrorpm.sensor
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.hardware.Sensor
@@ -87,6 +88,7 @@ class DualSensorFusionEngine(
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun observeLiveSensors(
         lockedRpm: Double?,
         bearing: BearingGeometry,

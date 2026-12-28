@@ -74,7 +74,7 @@ private fun WidgetContent(
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(android.graphics.Color.rgb(14, 19, 24)))
+            .background(ColorProvider(R.color.widget_bg))
             .clickable(actionStartActivity(launchIntent))
             .padding(12.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
@@ -86,7 +86,7 @@ private fun WidgetContent(
             Text(
                 text = appName,
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(229, 160, 13)),
+                    color = ColorProvider(R.color.widget_amber),
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 ),
@@ -97,7 +97,7 @@ private fun WidgetContent(
             Text(
                 text = latest.machineName,
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(238, 242, 246)),
+                    color = ColorProvider(R.color.widget_text),
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                 ),
@@ -107,7 +107,7 @@ private fun WidgetContent(
             Text(
                 text = String.format(Locale.US, "%.2f mm/s · Zone %s", latest.rmsVelocityMmS, latest.isoZoneCode),
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(79, 168, 245)),
+                    color = ColorProvider(R.color.widget_blue),
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                 ),
@@ -115,7 +115,7 @@ private fun WidgetContent(
             Text(
                 text = String.format(Locale.US, "1X: %.0f RPM", latest.shaftRpm),
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(168, 181, 196)),
+                    color = ColorProvider(R.color.widget_muted),
                     fontSize = 12.sp,
                 ),
             )
@@ -123,7 +123,7 @@ private fun WidgetContent(
             Text(
                 text = emptyTitle,
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(238, 242, 246)),
+                    color = ColorProvider(R.color.widget_text),
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                 ),
@@ -132,7 +132,7 @@ private fun WidgetContent(
             Text(
                 text = openLabel,
                 style = TextStyle(
-                    color = ColorProvider(android.graphics.Color.rgb(79, 168, 245)),
+                    color = ColorProvider(R.color.widget_blue),
                     fontSize = 12.sp,
                 ),
             )
