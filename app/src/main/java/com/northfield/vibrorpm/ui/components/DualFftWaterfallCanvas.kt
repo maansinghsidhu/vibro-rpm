@@ -58,6 +58,7 @@ import com.northfield.vibrorpm.ui.theme.CursorFtfColor
 import com.northfield.vibrorpm.ui.theme.FlukeYellow
 import com.northfield.vibrorpm.ui.theme.OscilloscopeBlue
 import com.northfield.vibrorpm.ui.theme.RobotoMonoFamily
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -144,8 +145,9 @@ private fun CanvasHeaderRow(cursors: FaultCursorFrequencies) {
             style = MaterialTheme.typography.labelSmall,
             color = FlukeYellow,
         )
+        val hzStr = String.format(Locale.US, "%.1f", cursors.shaftHz)
         Text(
-            text = "1X=${cursors.rpm.roundToInt()} RPM (${String.format("%.1f", cursors.shaftHz)} Hz)",
+            text = "1X=${cursors.rpm.roundToInt()} RPM ($hzStr Hz)",
             style = MaterialTheme.typography.labelSmall,
             color = Color(0xFFE2E8F0),
         )

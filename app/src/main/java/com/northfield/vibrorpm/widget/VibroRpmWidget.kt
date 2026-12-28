@@ -3,6 +3,7 @@ package com.northfield.vibrorpm.widget
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.GlanceId
@@ -13,6 +14,7 @@ import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.appwidget.provideContent
 import androidx.glance.background
+import androidx.glance.color.ColorProvider
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Column
 import androidx.glance.layout.Row
@@ -24,7 +26,6 @@ import androidx.glance.layout.padding
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import androidx.glance.unit.ColorProvider
 import com.northfield.vibrorpm.MainActivity
 import com.northfield.vibrorpm.R
 import com.northfield.vibrorpm.data.local.FftInspectionEntity
@@ -71,10 +72,15 @@ private fun WidgetContent(
     val launchIntent = Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
     }
+    val bg = ColorProvider(day = Color(0xFF0E1318), night = Color(0xFF0E1318))
+    val amber = ColorProvider(day = Color(0xFFE5A00D), night = Color(0xFFE5A00D))
+    val textCol = ColorProvider(day = Color(0xFFEEF2F6), night = Color(0xFFEEF2F6))
+    val blue = ColorProvider(day = Color(0xFF4FA8F5), night = Color(0xFF4FA8F5))
+    val muted = ColorProvider(day = Color(0xFFA8B5C4), night = Color(0xFFA8B5C4))
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
-            .background(ColorProvider(R.color.widget_bg))
+            .background(bg)
             .clickable(actionStartActivity(launchIntent))
             .padding(12.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
@@ -86,7 +92,7 @@ private fun WidgetContent(
             Text(
                 text = appName,
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_amber),
+                    color = amber,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
                 ),
@@ -97,7 +103,7 @@ private fun WidgetContent(
             Text(
                 text = latest.machineName,
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_text),
+                    color = textCol,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                 ),
@@ -107,7 +113,7 @@ private fun WidgetContent(
             Text(
                 text = String.format(Locale.US, "%.2f mm/s · Zone %s", latest.rmsVelocityMmS, latest.isoZoneCode),
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_blue),
+                    color = blue,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
                 ),
@@ -115,7 +121,7 @@ private fun WidgetContent(
             Text(
                 text = String.format(Locale.US, "1X: %.0f RPM", latest.shaftRpm),
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_muted),
+                    color = muted,
                     fontSize = 12.sp,
                 ),
             )
@@ -123,7 +129,7 @@ private fun WidgetContent(
             Text(
                 text = emptyTitle,
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_text),
+                    color = textCol,
                     fontWeight = FontWeight.Medium,
                     fontSize = 13.sp,
                 ),
@@ -132,7 +138,7 @@ private fun WidgetContent(
             Text(
                 text = openLabel,
                 style = TextStyle(
-                    color = ColorProvider(R.color.widget_blue),
+                    color = blue,
                     fontSize = 12.sp,
                 ),
             )
