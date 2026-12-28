@@ -249,38 +249,8 @@ object ExportFormatter {
 
             // Annotated FFT Spectrum Plot Box
             val plotTop = y + 22f
-            val plotLeft = 36f
-            val plotRight = 559f
             val plotBottom = plotTop + 170f
-            val boxPaint = Paint().apply {
-                color = Color.rgb(243, 245, 247)
-                style = Paint.Style.FILL
-            }
-            val borderPaint = Paint().apply {
-                color = Color.rgb(180, 190, 200)
-                style = Paint.Style.STROKE
-                strokeWidth = 1f
-            }
-            canvas.drawRect(plotLeft, plotTop, plotRight, plotBottom, boxPaint)
-            canvas.drawRect(plotLeft, plotTop, plotRight, plotBottom, borderPaint)
-
-            val tracePaint = Paint().apply {
-                color = Color.rgb(20, 100, 184)
-                style = Paint.Style.STROKE
-                strokeWidth = 2f
-                isAntiAlias = true
-            }
-            val bins = snapshot.accelBinsMmS
-            val maxVel = (bins.maxOrNull() ?: 1f).coerceAtLeast(1f)
-            val width = plotRight - plotLeft - 16f
-            val height = plotBottom - plotTop - 24f
-            for (i in 1 until bins.size) {
-                val x1 = plotLeft + 8f + ((i - 1).toFloat() / bins.size) * width
-                val y1 = plotBottom - 12f - (bins[i - 1] / maxVel) * height
-                val x2 = plotLeft + 8f + (i.toFloat() / bins.size) * width
-                val y2 = plotBottom - 12f - (bins[i] / maxVel) * height
-                canvas.drawLine(x1, y1, x2, y2, tracePaint)
-            }
+            drawPdfSpectrumPlot(canvas, snapshot.accelBinsMmS, 36f, plotTop, 559f, plotBottom)
 
             y = plotBottom + 28f
             canvas.drawText("Dominant Spectral Peaks:", 36f, y, boldPaint)
@@ -319,6 +289,44 @@ object ExportFormatter {
             doc.writeTo(outputStream)
         } finally {
             doc.close()
+        }
+    }
+
+    private fun drawPdfSpectrumPlot(
+        canvas: Canvas,
+        bins: FloatArray,
+        plotLeft: Float,
+        plotTop: Float,
+        plotRight: Float,
+        plotBottom: Float,
+    ) {
+        val boxPaint = Paint().apply {
+            color = Color.rgb(243, 245, 247)
+            style = Paint.Style.FILL
+        }
+        val borderPaint = Paint().apply {
+            color = Color.rgb(180, 190, 200)
+            style = Paint.Style.STROKE
+            strokeWidth = 1f
+        }
+        canvas.drawRect(plotLeft, plotTop, plotRight, plotBottom, boxPaint)
+        canvas.drawRect(plotLeft, plotTop, plotRight, plotBottom, borderPaint)
+
+        val tracePaint = Paint().apply {
+            color = Color.rgb(20, 100, 184)
+            style = Paint.Style.STROKE
+            strokeWidth = 2f
+            isAntiAlias = true
+        }
+        val maxVel = (bins.maxOrNull() ?: 1f).coerceAtLeast(1f)
+        val width = plotRight - plotLeft - 16f
+        val height = plotBottom - plotTop - 24f
+        for (i in 1 until bins.size) {
+            val x1 = plotLeft + 8f + ((i - 1).toFloat() / bins.size) * width
+            val y1 = plotBottom - 12f - (bins[i - 1] / maxVel) * height
+            val x2 = plotLeft + 8f + (i.toFloat() / bins.size) * width
+            val y2 = plotBottom - 12f - (bins[i] / maxVel) * height
+            canvas.drawLine(x1, y1, x2, y2, tracePaint)
         }
     }
 }

@@ -628,12 +628,31 @@ class WorkbenchViewModel @JvmOverloads constructor(
                     val now = System.currentTimeMillis()
                     dao.upsertBearingPresets(
                         bundle.customBearings.map {
-                            BearingPresetEntity(it.code, it.manufacturer, it.ballCount, it.ballDiameterMm, it.pitchDiameterMm, it.contactAngleDeg, true, now)
+                            BearingPresetEntity(
+                                code = it.code,
+                                manufacturer = it.manufacturer,
+                                ballCount = it.ballCount,
+                                ballDiameterMm = it.ballDiameterMm,
+                                pitchDiameterMm = it.pitchDiameterMm,
+                                contactAngleDeg = it.contactAngleDeg,
+                                isCustom = true,
+                                updatedAtMillis = now,
+                            )
                         },
                     )
                     dao.upsertMachines(
                         bundle.machines.map {
-                            MachineProfileEntity(it.id, it.name, it.assetTag, it.isoClassCode, it.nominalRpm, it.bladeCount, it.bearingCode, it.notes, now)
+                            MachineProfileEntity(
+                                id = it.id,
+                                name = it.name,
+                                assetTag = it.assetTag,
+                                isoClassCode = it.isoClassCode,
+                                nominalRpm = it.nominalRpm,
+                                bladeCount = it.bladeCount,
+                                bearingCode = it.bearingCode,
+                                notes = it.notes,
+                                updatedAtMillis = now,
+                            )
                         },
                     )
                     showMessage("Imported ${bundle.machines.size} machines.")

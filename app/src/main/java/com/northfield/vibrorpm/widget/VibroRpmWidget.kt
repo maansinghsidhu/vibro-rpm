@@ -27,6 +27,7 @@ import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
 import com.northfield.vibrorpm.MainActivity
 import com.northfield.vibrorpm.R
+import com.northfield.vibrorpm.data.local.FftInspectionEntity
 import com.northfield.vibrorpm.data.local.VibroRpmDatabase
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -52,10 +53,7 @@ class VibroRpmWidget : GlanceAppWidget() {
                     appName = appName,
                     emptyTitle = emptyTitle,
                     openLabel = openLabel,
-                    machineName = latest?.machineName,
-                    rmsMmS = latest?.rmsVelocityMmS,
-                    rpm = latest?.shaftRpm,
-                    zoneCode = latest?.isoZoneCode,
+                    latest = latest,
                 )
             }
         }
@@ -68,10 +66,7 @@ private fun WidgetContent(
     appName: String,
     emptyTitle: String,
     openLabel: String,
-    machineName: String?,
-    rmsMmS: Double?,
-    rpm: Double?,
-    zoneCode: String?,
+    latest: FftInspectionEntity?,
 ) {
     val launchIntent = Intent(context, MainActivity::class.java).apply {
         flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
@@ -98,9 +93,9 @@ private fun WidgetContent(
             )
         }
         Spacer(modifier = GlanceModifier.height(6.dp))
-        if (machineName != null && rmsMmS != null && rpm != null && zoneCode != null) {
+        if (latest != null) {
             Text(
-                text = machineName,
+                text = latest.machineName,
                 style = TextStyle(
                     color = ColorProvider(android.graphics.Color.rgb(238, 242, 246)),
                     fontWeight = FontWeight.Medium,
@@ -110,7 +105,7 @@ private fun WidgetContent(
             )
             Spacer(modifier = GlanceModifier.height(4.dp))
             Text(
-                text = String.format(Locale.US, "%.2f mm/s · Zone %s", rmsMmS, zoneCode),
+                text = String.format(Locale.US, "%.2f mm/s · Zone %s", latest.rmsVelocityMmS, latest.isoZoneCode),
                 style = TextStyle(
                     color = ColorProvider(android.graphics.Color.rgb(79, 168, 245)),
                     fontWeight = FontWeight.Bold,
@@ -118,7 +113,7 @@ private fun WidgetContent(
                 ),
             )
             Text(
-                text = String.format(Locale.US, "1X: %.0f RPM", rpm),
+                text = String.format(Locale.US, "1X: %.0f RPM", latest.shaftRpm),
                 style = TextStyle(
                     color = ColorProvider(android.graphics.Color.rgb(168, 181, 196)),
                     fontSize = 12.sp,
