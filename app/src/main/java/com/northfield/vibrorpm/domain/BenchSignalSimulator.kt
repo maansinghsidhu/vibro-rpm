@@ -159,7 +159,7 @@ object BenchSignalSimulator {
             sumSq += s * s
             peakG = maxOf(peakG, abs(s))
         }
-        val _rmsG = if (accelSamplesG.isNotEmpty()) sqrt(sumSq / accelSamplesG.size) else 0.0
+        val rmsG = if (accelSamplesG.isNotEmpty()) sqrt(sumSq / accelSamplesG.size) else 0.0
         val envG = FftEngine.envelopeModulationEnergy(accelSamplesG)
         val waterfall = downsampleSpectrum(velBins, 64)
 
@@ -169,7 +169,7 @@ object BenchSignalSimulator {
             acousticBinsDb = acBins,
             acousticFreqResolutionHz = acDf,
             rmsVelocityMmS = rmsMmS,
-            peakAccelG = maxOf(peakG, _rmsG.toFloat()),
+            peakAccelG = maxOf(peakG, rmsG.toFloat()),
             envelopeRmsG = envG,
             detectedRpm = estRpm,
             cepstrumConfidence = confidence,
